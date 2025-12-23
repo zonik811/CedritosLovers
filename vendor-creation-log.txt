@@ -1,0 +1,118 @@
+﻿­ƒôØ Step 1: Getting categories and subcategories...
+
+Ô£à Found 4 categories
+Ô£à Found 54 subcategories
+
+Category IDs:
+  - Comidas: comidas
+  - Servicios: servicios
+
+Subcategory IDs:
+  - Pizzas: 6949b0f100218231a2ba
+  - Hamburguesas: 6949b0f1002addde77f3
+  - Comida China: 6949b0f100331c573821
+  - Cerrajeria: 6949b0f200165e8f79c1
+
+­ƒÜÇ Step 2: Creating vendors...
+
+node : ÔØî Failed to 
+create La Pizza de 
+Tony:
+En línea: 1 Carácter: 
+1
++ node create-vendors-
+fixed.js 2>&1 | 
+Out-File -FilePath 
+vendor-creatio ...
++ ~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~
+    + CategoryInfo    
+          : NotSpeci  
+  fied: (ÔØî Failed   
+  to create La Piz    
+za de Tony::Strin    
+g) [], RemoteExce    
+ption
+    + FullyQualifiedE 
+   rrorId : NativeCo  
+  mmandError
+ 
+   Error: Invalid 
+document structure: 
+Unknown attribute: 
+"averageRating"
+   Response: "{\"messa
+ge\":\"Invalid 
+document structure: 
+Unknown attribute: \\\
+"averageRating\\\"\",\
+"code\":400,\"type\":\
+"document_invalid_stru
+cture\",\"version\":\"
+1.8.0\"}"
+ÔØî Failed to create 
+Burger Master:
+   Error: Invalid 
+document structure: 
+Unknown attribute: 
+"averageRating"
+   Response: "{\"messa
+ge\":\"Invalid 
+document structure: 
+Unknown attribute: \\\
+"averageRating\\\"\",\
+"code\":400,\"type\":\
+"document_invalid_stru
+cture\",\"version\":\"
+1.8.0\"}"
+ÔØî Failed to create 
+PizzaNova Express:
+   Error: Invalid 
+document structure: 
+Unknown attribute: 
+"averageRating"
+   Response: "{\"messa
+ge\":\"Invalid 
+document structure: 
+Unknown attribute: \\\
+"averageRating\\\"\",\
+"code\":400,\"type\":\
+"document_invalid_stru
+cture\",\"version\":\"
+1.8.0\"}"
+ÔØî Failed to create 
+Cerrajer├¡a R├ípida 
+24/7:
+   Error: Invalid 
+document structure: 
+Unknown attribute: 
+"averageRating"
+   Response: "{\"messa
+ge\":\"Invalid 
+document structure: 
+Unknown attribute: \\\
+"averageRating\\\"\",\
+"code\":400,\"type\":\
+"document_invalid_stru
+cture\",\"version\":\"
+1.8.0\"}"
+ÔØî Failed to create 
+Comida China Lin:
+   Error: Invalid 
+document structure: 
+Unknown attribute: 
+"averageRating"
+   Response: "{\"messa
+ge\":\"Invalid 
+document structure: 
+Unknown attribute: \\\
+"averageRating\\\"\",\
+"code\":400,\"type\":\
+"document_invalid_stru
+cture\",\"version\":\"
+1.8.0\"}"
+
+­ƒÄë Vendor creation process completed!
+
+­ƒôè Step 3: Verifying vendors...
+Ô£à Total vendors in database: 0

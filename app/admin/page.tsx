@@ -1,0 +1,540 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/lib/auth';
+import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
+import { Query, ID } from 'appwrite';
+import type { VendorRequest, VendorStatus, News, Event } from '@/lib/types';
+import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar } from 'lucide-react';
+import NewsFormModal from '@/components/NewsFormModal';
+import EventFormModal from '@/components/EventFormModal';
+
+type TabType = 'requests' | 'news' | 'events';
+
+export default function AdminDashboard() {
+    const router = useRouter();
+    const { user, loading: authLoading } = useAuth();
+    const [activeTab, setActiveTab] = useState<TabType>('requests');
+    const [requests, setRequests] = useState<VendorRequest[]>([]);
+    const [news, setNews] = useState<News[]>([]);
+    const [events, setEvents] = useState<Event[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [processingId, setProcessingId] = useState<string | null>(null);
+    const [userRole, setUserRole] = useState<string | null>(null);
+    const [showNewsModal, setShowNewsModal] = useState(false);
+    const [editingNews, setEditingNews] = useState<News | undefined>();
+    const [showEventModal, setShowEventModal] = useState(false);
+    const [editingEvent, setEditingEvent] = useState<Event | undefined>();
+
+    useEffect(() => {
+        if (!authLoading && !user) {
+            router.push('/login');
+        }
+    }, [user, authLoading, router]);
+
+    useEffect(() => {
+        async function checkAdminAccess() {
+            if (user) {
+                try {
+                    const profile = await databases.getDocument(
+                        DATABASE_ID,
+                        COLLECTION_IDS.USERS,
+                        user.$id
+                    );
+                    setUserRole(profile.role);
+
+                    if (profile.role !== 'admin') {
+                        router.push('/');
+                        return;
+                    }
+
+                    loadRequests();
+                    loadNews();
+                    loadEvents();
+                } catch (error) {
+                    console.error('Error checking admin access:', error);
+                    router.push('/');
+                }
+            }
+        }
+
+        checkAdminAccess();
+    }, [user, router]);
+
+    async function loadRequests() {
+        try {
+            const response = await databases.listDocuments(
+                DATABASE_ID,
+                COLLECTION_IDS.VENDOR_REQUESTS,
+                [Query.equal('status', 'pending'), Query.orderDesc('submittedAt')]
+            );
+            setRequests(response.documents as unknown as VendorRequest[]);
+        } catch (error) {
+            console.error('Error loading requests:', error);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    async function loadNews() {
+        try {
+            const response = await databases.listDocuments(
+                DATABASE_ID,
+                COLLECTION_IDS.NEWS,
+                [Query.orderDesc('publishedAt'), Query.limit(50)]
+            );
+            setNews(response.documents as unknown as News[]);
+        } catch (error) {
+            console.error('Error loading news:', error);
+        }
+    }
+
+    async function loadEvents() {
+        try {
+            const response = await databases.listDocuments(
+                DATABASE_ID,
+                COLLECTION_IDS.EVENTS,
+                [Query.orderDesc('eventDate'), Query.limit(50)]
+            );
+            setEvents(response.documents as unknown as Event[]);
+        } catch (error) {
+            console.error('Error loading events:', error);
+        }
+    }
+
+    async function handleApprove(request: VendorRequest) {
+        setProcessingId(request.$id);
+        try {
+            const vendorData = {
+                userId: request.userId || user!.$id,
+                name: request.businessName,
+                description: request.description,
+                categoryId: request.categoryId,
+                subcategoryId: request.subcategoryId,
+                contactType: request.contactType,
+                whatsappNumber: request.whatsappNumber || '',
+                catalogUrl: (request as any).catalogUrl || '',
+                address: (request as any).address || 'Por definir',
+                hours: 'Lun-Dom 9:00-18:00',
+                status: 'approved' as VendorStatus,
+                isActive: true,
+                averageRating: 0,
+                totalReviews: 0,
+                coverImage: '',
+            };
+
+            await databases.createDocument(
+                DATABASE_ID,
+                COLLECTION_IDS.VENDORS,
+                ID.unique(),
+                vendorData
+            );
+
+            await databases.updateDocument(
+                DATABASE_ID,
+                COLLECTION_IDS.VENDOR_REQUESTS,
+                request.$id,
+                { status: 'approved' }
+            );
+
+            alert(`✅ Vendor "${request.businessName}" creado y publicado en el catálogo!`);
+            loadRequests();
+        } catch (error: any) {
+            console.error('Error approving request:', error);
+            alert(`❌ Error: ${error.message}`);
+        } finally {
+            setProcessingId(null);
+        }
+    }
+
+    async function handleReject(request: VendorRequest) {
+        const notes = prompt('Razón del rechazo (opcional):');
+
+        setProcessingId(request.$id);
+        try {
+            await databases.updateDocument(
+                DATABASE_ID,
+                COLLECTION_IDS.VENDOR_REQUESTS,
+                request.$id,
+                {
+                    status: 'rejected',
+                    adminNotes: notes || ''
+                }
+            );
+
+            alert(`✅ Solicitud rechazada`);
+            loadRequests();
+        } catch (error: any) {
+            console.error('Error rejecting request:', error);
+            alert(`❌ Error: ${error.message}`);
+        } finally {
+            setProcessingId(null);
+        }
+    }
+
+    async function handleDeleteNews(newsId: string) {
+        if (!confirm('¿Eliminar esta noticia?')) return;
+
+        try {
+            await databases.deleteDocument(
+                DATABASE_ID,
+                COLLECTION_IDS.NEWS,
+                newsId
+            );
+            alert('✅ Noticia eliminada');
+            loadNews();
+        } catch (error: any) {
+            console.error('Error deleting news:', error);
+            alert(`❌ Error: ${error.message}`);
+        }
+    }
+
+    function handleEditNews(article: News) {
+        setEditingNews(article);
+        setShowNewsModal(true);
+    }
+
+    function handleNewsSuccess() {
+        loadNews();
+        setEditingNews(undefined);
+    }
+
+    async function handleDeleteEvent(eventId: string) {
+        if (!confirm('¿Eliminar este evento?')) return;
+
+        try {
+            await databases.deleteDocument(
+                DATABASE_ID,
+                COLLECTION_IDS.EVENTS,
+                eventId
+            );
+            alert('✅ Evento eliminado');
+            loadEvents();
+        } catch (error: any) {
+            console.error('Error deleting event:', error);
+            alert(`❌ Error: ${error.message}`);
+        }
+    }
+
+    function handleEditEvent(event: Event) {
+        setEditingEvent(event);
+        setShowEventModal(true);
+    }
+
+    function handleEventSuccess() {
+        loadEvents();
+        setEditingEvent(undefined);
+    }
+
+    if (authLoading || loading || !userRole) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <Loader2 className="animate-spin text-emerald-600 mx-auto mb-4" size={48} />
+                    <p className="text-gray-600">Verificando permisos...</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (userRole !== 'admin') {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                    <XCircle className="text-red-600 mx-auto mb-4" size={48} />
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">Acceso Denegado</h2>
+                    <p className="text-gray-600">No tienes permisos para acceder a esta página</p>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="min-h-screen bg-gray-50 py-12 px-4">
+            <div className="max-w-7xl mx-auto">
+                <h1 className="text-3xl font-bold text-gray-900 mb-8">Panel de Administración</h1>
+
+                {/* Tabs */}
+                <div className="bg-white rounded-lg shadow mb-6">
+                    <div className="border-b border-gray-200">
+                        <div className="flex">
+                            <button
+                                onClick={() => setActiveTab('requests')}
+                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'requests'
+                                    ? 'border-emerald-600 text-emerald-600'
+                                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <Store size={20} />
+                                    Solicitudes de Vendedores
+                                    {requests.length > 0 && (
+                                        <span className="bg-emerald-600 text-white text-xs px-2 py-1 rounded-full">
+                                            {requests.length}
+                                        </span>
+                                    )}
+                                </div>
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('news')}
+                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'news'
+                                    ? 'border-emerald-600 text-emerald-600'
+                                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <Newspaper size={20} />
+                                    Noticias
+                                    <span className="text-xs text-gray-500">({news.length})</span>
+                                </div>
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('events')}
+                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'events'
+                                    ? 'border-emerald-600 text-emerald-600'
+                                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <Calendar size={20} />
+                                    Eventos
+                                    <span className="text-xs text-gray-500">({events.length})</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Vendor Requests Tab */}
+                {activeTab === 'requests' && (
+                    <div className="space-y-4">
+                        {requests.length === 0 ? (
+                            <div className="bg-white rounded-lg p-12 text-center">
+                                <CheckCircle className="text-green-500 mx-auto mb-4" size={64} />
+                                <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                                    No hay solicitudes pendientes
+                                </h3>
+                                <p className="text-gray-600">Todas las solicitudes han sido procesadas</p>
+                            </div>
+                        ) : (
+                            requests.map((request) => (
+                                <div key={request.$id} className="bg-white rounded-lg shadow p-6">
+                                    <div className="flex items-start justify-between">
+                                        <div className="flex-1">
+                                            <h3 className="text-xl font-bold text-gray-900 mb-2">
+                                                {request.businessName}
+                                            </h3>
+                                            <p className="text-gray-700 mb-4">{request.description}</p>
+                                            <div className="grid grid-cols-2 gap-4 text-sm">
+                                                <div>
+                                                    <span className="font-semibold text-gray-900">Email:</span>
+                                                    <span className="ml-2 text-gray-600">{request.email}</span>
+                                                </div>
+                                                <div>
+                                                    <span className="font-semibold text-gray-900">WhatsApp:</span>
+                                                    <span className="ml-2 text-gray-600">
+                                                        {request.whatsappNumber || 'No proporcionado'}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="flex gap-2 ml-6">
+                                            <button
+                                                onClick={() => handleApprove(request)}
+                                                disabled={processingId === request.$id}
+                                                className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                                            >
+                                                {processingId === request.$id ? (
+                                                    <Loader2 className="animate-spin" size={16} />
+                                                ) : (
+                                                    <CheckCircle size={16} />
+                                                )}
+                                                Aprobar
+                                            </button>
+                                            <button
+                                                onClick={() => handleReject(request)}
+                                                disabled={processingId === request.$id}
+                                                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                                            >
+                                                <XCircle size={16} />
+                                                Rechazar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                )}
+
+                {/* News Tab */}
+                {activeTab === 'news' && (
+                    <div>
+                        <div className="mb-6 flex justify-end">
+                            <button
+                                onClick={() => {
+                                    setEditingNews(undefined);
+                                    setShowNewsModal(true);
+                                }}
+                                className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors flex items-center gap-2"
+                            >
+                                <Plus size={20} />
+                                Nueva Noticia
+                            </button>
+                        </div>
+
+                        <div className="space-y-4">
+                            {news.length === 0 ? (
+                                <div className="bg-white rounded-lg p-12 text-center">
+                                    <Newspaper className="text-gray-400 mx-auto mb-4" size={64} />
+                                    <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                                        No hay noticias publicadas
+                                    </h3>
+                                    <p className="text-gray-600">Crea tu primera noticia</p>
+                                </div>
+                            ) : (
+                                news.map((article) => (
+                                    <div key={article.$id} className="bg-white rounded-lg shadow p-6">
+                                        <div className="flex items-start justify-between">
+                                            <div className="flex-1">
+                                                <h3 className="text-xl font-bold text-gray-900 mb-2">
+                                                    {article.title}
+                                                </h3>
+                                                <p className="text-gray-600 text-sm mb-3">{article.excerpt}</p>
+                                                <div className="flex items-center gap-4 text-sm text-gray-500">
+                                                    <span>
+                                                        {new Date(article.publishedAt).toLocaleDateString('es-ES')}
+                                                    </span>
+                                                    <span className={`px-2 py-1 rounded-full text-xs ${article.isPublished
+                                                        ? 'bg-green-100 text-green-700'
+                                                        : 'bg-gray-100 text-gray-700'
+                                                        }`}>
+                                                        {article.isPublished ? 'Publicada' : 'Borrador'}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div className="flex gap-2 ml-6">
+                                                <button
+                                                    onClick={() => handleEditNews(article)}
+                                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+                                                >
+                                                    <Pencil size={16} />
+                                                    Editar
+                                                </button>
+                                                <button
+                                                    onClick={() => handleDeleteNews(article.$id)}
+                                                    className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2"
+                                                >
+                                                    <Trash2 size={16} />
+                                                    Eliminar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                {/* Events Tab */}
+                {activeTab === 'events' && (
+                    <div>
+                        <div className="mb-6 flex justify-end">
+                            <button
+                                onClick={() => {
+                                    setEditingEvent(undefined);
+                                    setShowEventModal(true);
+                                }}
+                                className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors flex items-center gap-2"
+                            >
+                                <Plus size={20} />
+                                Nuevo Evento
+                            </button>
+                        </div>
+
+                        <div className="space-y-4">
+                            {events.length === 0 ? (
+                                <div className="bg-white rounded-lg p-12 text-center">
+                                    <Calendar className="text-gray-400 mx-auto mb-4" size={64} />
+                                    <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                                        No hay eventos programados
+                                    </h3>
+                                    <p className="text-gray-600">Crea tu primer evento</p>
+                                </div>
+                            ) : (
+                                events.map((event) => (
+                                    <div key={event.$id} className="bg-white rounded-lg shadow p-6">
+                                        <div className="flex items-start justify-between">
+                                            <div className="flex-1">
+                                                <h3 className="text-xl font-bold text-gray-900 mb-2">
+                                                    {event.title}
+                                                </h3>
+                                                <p className="text-gray-600 text-sm mb-3">{event.description.substring(0, 150)}...</p>
+                                                <div className="flex items-center gap-4 text-sm text-gray-500">
+                                                    <span>
+                                                        📅 {new Date(event.eventDate).toLocaleDateString('es-ES')}
+                                                    </span>
+                                                    <span>
+                                                        📍 {event.location}
+                                                    </span>
+                                                    <span className={`px-2 py-1 rounded-full text-xs ${event.isActive
+                                                            ? 'bg-green-100 text-green-700'
+                                                            : 'bg-gray-100 text-gray-700'
+                                                        }`}>
+                                                        {event.isActive ? 'Activo' : 'Inactivo'}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div className="flex gap-2 ml-6">
+                                                <button
+                                                    onClick={() => handleEditEvent(event)}
+                                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+                                                >
+                                                    <Pencil size={16} />
+                                                    Editar
+                                                </button>
+                                                <button
+                                                    onClick={() => handleDeleteEvent(event.$id)}
+                                                    className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2"
+                                                >
+                                                    <Trash2 size={16} />
+                                                    Eliminar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* News Form Modal */}
+            {showNewsModal && (
+                <NewsFormModal
+                    onClose={() => {
+                        setShowNewsModal(false);
+                        setEditingNews(undefined);
+                    }}
+                    onSuccess={handleNewsSuccess}
+                    editingNews={editingNews}
+                />
+            )}
+
+            {/* Event Form Modal */}
+            {showEventModal && (
+                <EventFormModal
+                    onClose={() => {
+                        setShowEventModal(false);
+                        setEditingEvent(undefined);
+                    }}
+                    onSuccess={handleEventSuccess}
+                    editingEvent={editingEvent}
+                />
+            )}
+        </div>
+    );
+}

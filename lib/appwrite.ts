@@ -1,0 +1,30 @@
+import { Client, Databases, Account, Storage } from 'appwrite';
+
+const client = new Client();
+
+client
+    .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || 'https://cloud.appwrite.io/v1')
+    .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID || '');
+
+export const account = new Account(client);
+export const databases = new Databases(client);
+export const storage = new Storage(client);
+
+export { client };
+
+// Database and Collection IDs
+export const DATABASE_ID = process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID || '';
+
+export const COLLECTION_IDS = {
+    USERS: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_USERS || 'users_profiles',
+    CATEGORIES: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_CATEGORIES || 'categories',
+    SUBCATEGORIES: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_SUBCATEGORIES || 'subcategories',
+    VENDORS: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_VENDORS || 'vendors',
+    REVIEWS: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_REVIEWS || 'reviews',
+    NEWS: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_NEWS || 'news',
+    EVENTS: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_EVENTS || 'events',
+    BUS_ROUTES: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_BUS_ROUTES || 'bus_routes',
+    VENDOR_REQUESTS: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_VENDOR_REQUESTS || 'vendor_requests',
+};
+
+export const BUCKET_ID = process.env.NEXT_PUBLIC_APPWRITE_BUCKET_IMAGES || 'images';
