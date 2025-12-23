@@ -3,21 +3,43 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
-import { Menu, X } from 'lucide-react';
-import { useState } from 'react';
+import { Menu, X, ChevronDown, ChevronRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { getCategories, getSubcategoriesByCategory } from '@/lib/api';
+import type { Category, Subcategory } from '@/lib/types';
 
 export default function Navbar() {
     const pathname = usePathname();
     const { user, loading, logout } = useAuth();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [categories, setCategories] = useState<Category[]>([]);
+    const [subcategories, setSubcategories] = useState<Record<string, Subcategory[]>>({});
+    const [showCatalogDropdown, setShowCatalogDropdown] = useState(false);
+    const [mobileCatalogExpanded, setMobileCatalogExpanded] = useState(false);
+    const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
 
-    const navigation = [
-        { name: 'Inicio', href: '/' },
-        { name: 'Catálogo', href: '/catalogo' },
-        { name: 'Noticias', href: '/noticias' },
-        { name: 'Eventos', href: '/eventos' },
-        { name: 'Rutas de Bus', href: '/rutas-bus' },
-    ];
+    // Load categories and subcategories
+    useEffect(() => {
+        async function loadCatalogData() {
+            try {
+                const cats = await getCategories();
+                setCategories(cats);
+
+                // Load subcategories for all categories
+                const subsData: Record<string, Subcategory[]> = {};
+                await Promise.all(
+                    cats.map(async (cat) => {
+                        const subs = await getSubcategoriesByCategory(cat.$id);
+                        subsData[cat.$id] = subs;
+                    })
+                );
+                setSubcategories(subsData);
+            } catch (error) {
+                console.error('Error loading catalog data:', error);
+            }
+        }
+        loadCatalogData();
+    }, []);
 
     return (
         <nav className="bg-white shadow-md sticky top-0 z-50">
@@ -43,15 +65,74 @@ export default function Navbar() {
                         >
                             Inicio
                         </Link>
-                        <Link
-                            href="/catalogo"
-                            className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${pathname === '/catalogo'
-                                ? 'text-emerald-600 bg-emerald-50'
-                                : 'text-gray-700 hover:text-emerald-600 hover:bg-gray-50'
-                                }`}
+
+                        {/* Catálogo Dropdown */}
+                        <div
+                            className="relative"
+                            onMouseEnter={() => setShowCatalogDropdown(true)}
+                            onMouseLeave={() => {
+                                setShowCatalogDropdown(false);
+                                setHoveredCategory(null);
+                            }}
                         >
-                            Catálogo
-                        </Link>
+                            <button
+                                className={`flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${pathname.startsWith('/catalogo')
+                                    ? 'text-emerald-600 bg-emerald-50'
+                                    : 'text-gray-700 hover:text-emerald-600 hover:bg-gray-50'
+                                    }`}
+                            >
+                                Catálogo
+                                <ChevronDown size={16} />
+                            </button>
+
+                            {/* Dropdown Menu */}
+                            {showCatalogDropdown && (
+                                <div className="absolute left-0 mt-2 w-64 bg-white rounded-lg shadow-xl border border-gray-200 py-2">
+                                    <Link
+                                        href="/catalogo"
+                                        className="block px-4 py-2 text-sm font-semibold text-emerald-600 hover:bg-emerald-50"
+                                    >
+                                        📂 Ver Todo el Catálogo
+                                    </Link>
+                                    <div className="border-t border-gray-200 my-2"></div>
+                                    {categories.map((category) => (
+                                        <div
+                                            key={category.$id}
+                                            className="relative"
+                                            onMouseEnter={() => setHoveredCategory(category.$id)}
+                                        >
+                                            <Link
+                                                href={`/catalogo/${category.slug}`}
+                                                className="flex items-center justify-between px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                                            >
+                                                <span>
+                                                    {category.icon} {category.name}
+                                                </span>
+                                                {subcategories[category.$id]?.length > 0 && (
+                                                    <ChevronRight size={16} />
+                                                )}
+                                            </Link>
+
+                                            {/* Subcategories Submenu */}
+                                            {hoveredCategory === category.$id && subcategories[category.$id]?.length > 0 && (
+                                                <div className="absolute left-full top-0 ml-1 w-56 bg-white rounded-lg shadow-xl border border-gray-200 py-2">
+                                                    {subcategories[category.$id].map((sub) => (
+                                                        <Link
+                                                            key={sub.$id}
+                                                            href={`/catalogo/${category.slug}/${sub.slug}`}
+                                                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50"
+                                                        >
+                                                            {sub.icon} {sub.name}
+                                                        </Link>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
                         <Link
                             href="/noticias"
                             className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${pathname === '/noticias'
@@ -141,19 +222,98 @@ export default function Navbar() {
             {mobileMenuOpen && (
                 <div className="md:hidden border-t border-gray-200">
                     <div className="px-2 pt-2 pb-3 space-y-1">
-                        {navigation.map((item) => (
-                            <Link
-                                key={item.name}
-                                href={item.href}
-                                onClick={() => setMobileMenuOpen(false)}
-                                className={`block px-3 py-2 rounded-md text-base font-medium ${pathname === item.href
+                        <Link
+                            href="/"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`block px-3 py-2 rounded-md text-base font-medium ${pathname === '/'
+                                ? 'text-emerald-600 bg-emerald-50'
+                                : 'text-gray-700 hover:text-emerald-600 hover:bg-gray-50'
+                                }`}
+                        >
+                            Inicio
+                        </Link>
+
+                        {/* Mobile Catálogo Accordion */}
+                        <div>
+                            <button
+                                onClick={() => setMobileCatalogExpanded(!mobileCatalogExpanded)}
+                                className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-base font-medium ${pathname.startsWith('/catalogo')
                                     ? 'text-emerald-600 bg-emerald-50'
                                     : 'text-gray-700 hover:text-emerald-600 hover:bg-gray-50'
                                     }`}
                             >
-                                {item.name}
-                            </Link>
-                        ))}
+                                Catálogo
+                                <ChevronDown
+                                    size={16}
+                                    className={`transform transition-transform ${mobileCatalogExpanded ? 'rotate-180' : ''
+                                        }`}
+                                />
+                            </button>
+
+                            {mobileCatalogExpanded && (
+                                <div className="pl-4 mt-2 space-y-1">
+                                    <Link
+                                        href="/catalogo"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="block px-3 py-2 text-sm font-semibold text-emerald-600 hover:bg-emerald-50 rounded-md"
+                                    >
+                                        📂 Ver Todo
+                                    </Link>
+                                    {categories.map((category) => (
+                                        <div key={category.$id} className="space-y-1">
+                                            <Link
+                                                href={`/catalogo/${category.slug}`}
+                                                onClick={() => setMobileMenuOpen(false)}
+                                                className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-md"
+                                            >
+                                                {category.icon} {category.name}
+                                            </Link>
+                                            {subcategories[category.$id]?.map((sub) => (
+                                                <Link
+                                                    key={sub.$id}
+                                                    href={`/catalogo/${category.slug}/${sub.slug}`}
+                                                    onClick={() => setMobileMenuOpen(false)}
+                                                    className="block pl-8 pr-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50 rounded-md"
+                                                >
+                                                    {sub.icon} {sub.name}
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        <Link
+                            href="/noticias"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`block px-3 py-2 rounded-md text-base font-medium ${pathname === '/noticias'
+                                ? 'text-emerald-600 bg-emerald-50'
+                                : 'text-gray-700 hover:text-emerald-600 hover:bg-gray-50'
+                                }`}
+                        >
+                            Noticias
+                        </Link>
+                        <Link
+                            href="/eventos"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`block px-3 py-2 rounded-md text-base font-medium ${pathname === '/eventos'
+                                ? 'text-emerald-600 bg-emerald-50'
+                                : 'text-gray-700 hover:text-emerald-600 hover:bg-gray-50'
+                                }`}
+                        >
+                            Eventos
+                        </Link>
+                        <Link
+                            href="/horarios-buses"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`block px-3 py-2 rounded-md text-base font-medium ${pathname === '/horarios-buses'
+                                ? 'text-emerald-600 bg-emerald-50'
+                                : 'text-gray-700 hover:text-emerald-600 hover:bg-gray-50'
+                                }`}
+                        >
+                            Horarios de Buses
+                        </Link>
 
                         <Link
                             href="/solicitar-tienda"
