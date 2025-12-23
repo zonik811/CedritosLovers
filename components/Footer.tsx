@@ -66,18 +66,18 @@ export default function Footer() {
                         <ul className="space-y-3 text-sm">
                             <li className="flex items-start space-x-2">
                                 <MapPin size={18} className="mt-0.5 flex-shrink-0" />
-                                <span>Ciudadela Novaterra, Ecuador</span>
+                                <span>Ciudadela Novaterra<br />Mosquera, Colombia</span>
                             </li>
                             <li className="flex items-center space-x-2">
                                 <Mail size={18} className="flex-shrink-0" />
-                                <a href="mailto:info@novaterra.com" className="hover:text-emerald-400 transition-colors">
-                                    info@novaterra.com
+                                <a href="mailto:contacto@altioragroup.com" className="hover:text-emerald-400 transition-colors">
+                                    contacto@altioragroup.com
                                 </a>
                             </li>
                             <li className="flex items-center space-x-2">
                                 <Phone size={18} className="flex-shrink-0" />
-                                <a href="tel:+593999999999" className="hover:text-emerald-400 transition-colors">
-                                    +593 99 999 9999
+                                <a href="tel:+573223238781" className="hover:text-emerald-400 transition-colors">
+                                    +57 322 323 8781
                                 </a>
                             </li>
                         </ul>
@@ -87,7 +87,15 @@ export default function Footer() {
                 <div className="border-t border-gray-800 mt-8 pt-8 text-center text-sm">
                     <p>&copy; {currentYear} Novaterra Catalog. Todos los derechos reservados.</p>
                     <p className="mt-2 text-gray-500">
-                        Plataforma gratuita para la comunidad Novaterra
+                        Desarrollado por{' '}
+                        <a
+                            href="https://tech.altioragroup.com"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-emerald-400 hover:text-emerald-300 transition-colors"
+                        >
+                            Tech.altioragroup.com
+                        </a>
                     </p>
                 </div>
             </div>
