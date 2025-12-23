@@ -4,11 +4,13 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getCategories, getSubcategoriesByCategory, createVendorRequest } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import type { Category, Subcategory } from '@/lib/types';
-import { ArrowLeft, Store, Loader2, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Store, Loader2, CheckCircle, LogIn } from 'lucide-react';
 
 export default function SolicitarTiendaPage() {
     const router = useRouter();
+    const { user, loading: authLoading } = useAuth();
     const [categories, setCategories] = useState<Category[]>([]);
     const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
     const [loading, setLoading] = useState(false);
@@ -102,8 +104,13 @@ export default function SolicitarTiendaPage() {
         setLoading(true);
 
         try {
+            if (!user) {
+                alert('Debes iniciar sesión para continuar');
+                return;
+            }
+
             await createVendorRequest({
-                userId: 'anonymous', // TODO: Replace with actual user ID after implementing auth
+                userId: user.$id,
                 businessName: formData.businessName,
                 categoryId: formData.categoryId,
                 subcategoryId: formData.subcategoryId,
@@ -121,6 +128,52 @@ export default function SolicitarTiendaPage() {
             setLoading(false);
         }
     };
+
+    // Show loading while checking authentication
+    if (authLoading) {
+        return (
+            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+                <Loader2 className="animate-spin text-emerald-600" size={48} />
+            </div>
+        );
+    }
+
+    // Redirect to login if not authenticated
+    if (!user) {
+        return (
+            <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+                <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
+                    <LogIn className="mx-auto mb-6 text-emerald-600" size={64} />
+                    <h1 className="text-3xl font-bold text-gray-900 mb-4">
+                        Inicia Sesión
+                    </h1>
+                    <p className="text-gray-600 mb-6 text-lg">
+                        Para solicitar tu tienda necesitas tener una cuenta.
+                    </p>
+                    <div className="flex flex-col gap-3">
+                        <Link
+                            href="/login"
+                            className="block w-full px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium"
+                        >
+                            Iniciar Sesión
+                        </Link>
+                        <Link
+                            href="/register"
+                            className="block w-full px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium"
+                        >
+                            Crear Cuenta
+                        </Link>
+                        <Link
+                            href="/catalogo"
+                            className="block w-full px-6 py-3 text-gray-600 hover:text-gray-900 transition-colors font-medium"
+                        >
+                            Volver al Catálogo
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     if (submitted) {
         return (
