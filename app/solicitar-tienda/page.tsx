@@ -257,7 +257,7 @@ export default function SolicitarTiendaPage() {
                                 name="businessName"
                                 value={formData.businessName}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent ${errors.businessName ? 'border-red-500' : 'border-gray-300'
+                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black font-medium placeholder:text-gray-500 ${errors.businessName ? 'border-red-500' : 'border-gray-300'
                                     }`}
                                 placeholder="Ej: La Pizza de Tony"
                             />
@@ -279,7 +279,7 @@ export default function SolicitarTiendaPage() {
                                 name="categoryId"
                                 value={formData.categoryId}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent ${errors.categoryId ? 'border-red-500' : 'border-gray-300'
+                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black font-medium ${errors.categoryId ? 'border-red-500' : 'border-gray-300'
                                     }`}
                             >
                                 <option value="">Selecciona una categoría</option>
@@ -308,7 +308,7 @@ export default function SolicitarTiendaPage() {
                                 value={formData.subcategoryId}
                                 onChange={handleChange}
                                 disabled={!formData.categoryId}
-                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.subcategoryId ? 'border-red-500' : 'border-gray-300'
+                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black font-medium disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.subcategoryId ? 'border-red-500' : 'border-gray-300'
                                     }`}
                             >
                                 <option value="">Selecciona una subcategoría</option>
@@ -337,7 +337,7 @@ export default function SolicitarTiendaPage() {
                                 value={formData.description}
                                 onChange={handleChange}
                                 rows={5}
-                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent ${errors.description ? 'border-red-500' : 'border-gray-300'
+                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black font-medium placeholder:text-gray-500 ${errors.description ? 'border-red-500' : 'border-gray-300'
                                     }`}
                                 placeholder="Describe tu negocio, productos o servicios que ofreces..."
                             />
@@ -413,7 +413,7 @@ export default function SolicitarTiendaPage() {
                                     name="whatsappNumber"
                                     value={formData.whatsappNumber}
                                     onChange={handleChange}
-                                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent ${errors.whatsappNumber
+                                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black font-medium placeholder:text-gray-500 ${errors.whatsappNumber
                                         ? 'border-red-500'
                                         : 'border-gray-300'
                                         }`}
@@ -441,7 +441,7 @@ export default function SolicitarTiendaPage() {
                                 name="email"
                                 value={formData.email}
                                 onChange={handleChange}
-                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent ${errors.email ? 'border-red-500' : 'border-gray-300'
+                                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black font-medium placeholder:text-gray-500 ${errors.email ? 'border-red-500' : 'border-gray-300'
                                     }`}
                                 placeholder="tu@email.com"
                             />
