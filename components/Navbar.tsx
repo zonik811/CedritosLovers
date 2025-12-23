@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { Menu, X, ChevronDown, ChevronRight } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { getCategories, getSubcategoriesByCategory } from '@/lib/api';
 import type { Category, Subcategory } from '@/lib/types';
 
@@ -17,6 +17,7 @@ export default function Navbar() {
     const [showCatalogDropdown, setShowCatalogDropdown] = useState(false);
     const [mobileCatalogExpanded, setMobileCatalogExpanded] = useState(false);
     const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
+    const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     // Load categories and subcategories
     useEffect(() => {
@@ -69,10 +70,19 @@ export default function Navbar() {
                         {/* Catálogo Dropdown */}
                         <div
                             className="relative"
-                            onMouseEnter={() => setShowCatalogDropdown(true)}
+                            onMouseEnter={() => {
+                                // Clear any pending close timeout
+                                if (closeTimeoutRef.current) {
+                                    clearTimeout(closeTimeoutRef.current);
+                                }
+                                setShowCatalogDropdown(true);
+                            }}
                             onMouseLeave={() => {
-                                setShowCatalogDropdown(false);
-                                setHoveredCategory(null);
+                                // Add delay before closing to allow mouse to reach menu
+                                closeTimeoutRef.current = setTimeout(() => {
+                                    setShowCatalogDropdown(false);
+                                    setHoveredCategory(null);
+                                }, 200);
                             }}
                         >
                             <button
@@ -87,7 +97,16 @@ export default function Navbar() {
 
                             {/* Dropdown Menu */}
                             {showCatalogDropdown && (
-                                <div className="absolute left-0 mt-2 w-64 bg-white rounded-lg shadow-xl border border-gray-200 py-2">
+                                <div
+                                    className="absolute left-0 mt-1 w-64 bg-white rounded-lg shadow-xl border border-gray-200 py-2"
+                                    onMouseEnter={() => {
+                                        // Clear timeout when mouse enters dropdown
+                                        if (closeTimeoutRef.current) {
+                                            clearTimeout(closeTimeoutRef.current);
+                                        }
+                                        setShowCatalogDropdown(true);
+                                    }}
+                                >
                                     <Link
                                         href="/catalogo"
                                         className="block px-4 py-2 text-sm font-semibold text-emerald-600 hover:bg-emerald-50"
