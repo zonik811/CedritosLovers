@@ -125,6 +125,7 @@ export default function AdminDashboard() {
                 totalReviews: 0,
             };
 
+            // Create vendor
             await databases.createDocument(
                 DATABASE_ID,
                 COLLECTION_IDS.VENDORS,
@@ -132,12 +133,26 @@ export default function AdminDashboard() {
                 vendorData
             );
 
+            // Update vendor request status
             await databases.updateDocument(
                 DATABASE_ID,
                 COLLECTION_IDS.VENDOR_REQUESTS,
                 request.$id,
                 { status: 'approved' }
             );
+
+            // Update user role to 'entrepreneur'
+            try {
+                await databases.updateDocument(
+                    DATABASE_ID,
+                    COLLECTION_IDS.USERS,
+                    request.userId,
+                    { role: 'entrepreneur' }
+                );
+            } catch (roleError) {
+                console.warn('Could not update user role:', roleError);
+                // Continue even if role update fails
+            }
 
             alert(`✅ Vendor "${request.businessName}" creado y publicado en el catálogo!`);
             loadRequests();
