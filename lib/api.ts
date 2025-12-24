@@ -93,6 +93,44 @@ export async function updateVendor(vendorId: string, data: Partial<Vendor>) {
     return response as unknown as Vendor;
 }
 
+export async function getVendorByUserId(userId: string) {
+    const response = await databases.listDocuments(
+        DATABASE_ID,
+        COLLECTION_IDS.VENDORS,
+        [Query.equal('userId', userId), Query.limit(1)]
+    );
+    return response.documents.length > 0
+        ? (response.documents[0] as unknown as Vendor)
+        : null;
+}
+
+export async function deleteVendor(vendorId: string) {
+    await databases.deleteDocument(
+        DATABASE_ID,
+        COLLECTION_IDS.VENDORS,
+        vendorId
+    );
+}
+
+export async function toggleVendorStatus(vendorId: string, isActive: boolean) {
+    const response = await databases.updateDocument(
+        DATABASE_ID,
+        COLLECTION_IDS.VENDORS,
+        vendorId,
+        { isActive }
+    );
+    return response as unknown as Vendor;
+}
+
+export async function getAllVendors() {
+    const response = await databases.listDocuments(
+        DATABASE_ID,
+        COLLECTION_IDS.VENDORS,
+        [Query.limit(100), Query.orderDesc('$createdAt')]
+    );
+    return response.documents as unknown as Vendor[];
+}
+
 // Reviews
 export async function getVendorReviews(vendorId: string) {
     const response = await databases.listDocuments(

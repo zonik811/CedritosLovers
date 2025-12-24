@@ -5,18 +5,20 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
 import { Query, ID } from 'appwrite';
-import type { VendorRequest, VendorStatus, News, Event } from '@/lib/types';
+import type { VendorRequest, VendorStatus, News, Event, Vendor } from '@/lib/types';
+import { getAllVendors, deleteVendor, toggleVendorStatus } from '@/lib/api';
 import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar } from 'lucide-react';
 import NewsFormModal from '@/components/NewsFormModal';
 import EventFormModal from '@/components/EventFormModal';
 
-type TabType = 'requests' | 'news' | 'events';
+type TabType = 'requests' | 'vendors' | 'news' | 'events';
 
 export default function AdminDashboard() {
     const router = useRouter();
     const { user, loading: authLoading } = useAuth();
     const [activeTab, setActiveTab] = useState<TabType>('requests');
     const [requests, setRequests] = useState<VendorRequest[]>([]);
+    const [vendors, setVendors] = useState<Vendor[]>([]);
     const [news, setNews] = useState<News[]>([]);
     const [events, setEvents] = useState<Event[]>([]);
     const [loading, setLoading] = useState(true);
@@ -50,6 +52,7 @@ export default function AdminDashboard() {
                     }
 
                     loadRequests();
+                    loadVendors();
                     loadNews();
                     loadEvents();
                 } catch (error) {
@@ -87,6 +90,41 @@ export default function AdminDashboard() {
             setNews(response.documents as unknown as News[]);
         } catch (error) {
             console.error('Error loading news:', error);
+        }
+    }
+
+    async function loadVendors() {
+        try {
+            const allVendors = await getAllVendors();
+            setVendors(allVendors);
+        } catch (error) {
+            console.error('Error loading vendors:', error);
+        }
+    }
+
+    async function handleToggleVendorStatus(vendorId: string, currentStatus: boolean) {
+        if (!confirm(`¿${currentStatus ? 'Desactivar' : 'Activar'} este vendedor?`)) return;
+
+        try {
+            await toggleVendorStatus(vendorId, !currentStatus);
+            alert(`✅ Vendedor ${!currentStatus ? 'activado' : 'desactivado'}`);
+            loadVendors();
+        } catch (error: any) {
+            console.error('Error toggling vendor status:', error);
+            alert(`❌ Error: ${error.message}`);
+        }
+    }
+
+    async function handleDeleteVendor(vendorId: string, vendorName: string) {
+        if (!confirm(`¿Eliminar permanentemente "${vendorName}"? Esta acción no se puede deshacer.`)) return;
+
+        try {
+            await deleteVendor(vendorId);
+            alert('✅ Vendedor eliminado');
+            loadVendors();
+        } catch (error: any) {
+            console.error('Error deleting vendor:', error);
+            alert(`❌ Error: ${error.message}`);
         }
     }
 
@@ -293,6 +331,19 @@ export default function AdminDashboard() {
                                 </div>
                             </button>
                             <button
+                                onClick={() => setActiveTab('vendors')}
+                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'vendors'
+                                    ? 'border-emerald-600 text-emerald-600'
+                                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <Store size={20} />
+                                    Vendedores
+                                    <span className="text-xs text-gray-500">({vendors.length})</span>
+                                </div>
+                            </button>
+                            <button
                                 onClick={() => setActiveTab('news')}
                                 className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'news'
                                     ? 'border-emerald-600 text-emerald-600'
@@ -375,6 +426,84 @@ export default function AdminDashboard() {
                                             >
                                                 <XCircle size={16} />
                                                 Rechazar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                )}
+
+                {/* Vendors Tab */}
+                {activeTab === 'vendors' && (
+                    <div className="space-y-4">
+                        {vendors.length === 0 ? (
+                            <div className="bg-white rounded-lg p-12 text-center">
+                                <Store className="text-gray-400 mx-auto mb-4" size={64} />
+                                <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                                    No hay vendedores
+                                </h3>
+                                <p className="text-gray-600">Los vendedores aparecerán aquí una vez aprobados</p>
+                            </div>
+                        ) : (
+                            vendors.map((vendor) => (
+                                <div key={vendor.$id} className="bg-white rounded-lg shadow p-6">
+                                    <div className="flex items-start justify-between">
+                                        <div className="flex-1">
+                                            <div className="flex items-center gap-3 mb-2">
+                                                <h3 className="text-xl font-bold text-gray-900">
+                                                    {vendor.name}
+                                                </h3>
+                                                <span className={`px-3 py-1 rounded-full text-xs font-semibold ${vendor.isActive
+                                                        ? 'bg-green-100 text-green-700'
+                                                        : 'bg-gray-100 text-gray-700'
+                                                    }`}>
+                                                    {vendor.isActive ? 'Activo' : 'Inactivo'}
+                                                </span>
+                                            </div>
+                                            <p className="text-gray-700 mb-4">{vendor.description}</p>
+                                            <div className="grid grid-cols-2 gap-4 text-sm">
+                                                <div>
+                                                    <span className="font-semibold text-gray-900">Contacto:</span>
+                                                    <span className="ml-2 text-gray-600">
+                                                        {vendor.contactType === 'whatsapp' ? `📱 ${vendor.whatsappNumber}` : '🌐 Catálogo Digital'}
+                                                    </span>
+                                                </div>
+                                                <div>
+                                                    <span className="font-semibold text-gray-900">Rating:</span>
+                                                    <span className="ml-2 text-gray-600">
+                                                        ⭐ {vendor.averageRating.toFixed(1)} ({vendor.totalReviews} reseñas)
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="flex gap-2 ml-6">
+                                            <button
+                                                onClick={() => handleToggleVendorStatus(vendor.$id, vendor.isActive)}
+                                                className={`px-4 py-2 rounded-lg transition-colors flex items-center gap-2 ${vendor.isActive
+                                                        ? 'bg-yellow-600 text-white hover:bg-yellow-700'
+                                                        : 'bg-green-600 text-white hover:bg-green-700'
+                                                    }`}
+                                            >
+                                                {vendor.isActive ? (
+                                                    <>
+                                                        <XCircle size={16} />
+                                                        Desactivar
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <CheckCircle size={16} />
+                                                        Activar
+                                                    </>
+                                                )}
+                                            </button>
+                                            <button
+                                                onClick={() => handleDeleteVendor(vendor.$id, vendor.name)}
+                                                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2"
+                                            >
+                                                <Trash2 size={16} />
+                                                Eliminar
                                             </button>
                                         </div>
                                     </div>
