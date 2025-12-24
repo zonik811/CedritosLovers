@@ -3,10 +3,10 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { getCategories, getSubcategoriesByCategory, createVendorRequest } from '@/lib/api';
+import { getCategories, getSubcategoriesByCategory, createVendorRequest, uploadImage, getImageUrl } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import type { Category, Subcategory } from '@/lib/types';
-import { ArrowLeft, Store, Loader2, CheckCircle, LogIn } from 'lucide-react';
+import { ArrowLeft, Store, Loader2, CheckCircle, LogIn, Upload, X, Image as ImageIcon } from 'lucide-react';
 
 export default function SolicitarTiendaPage() {
     const router = useRouter();
@@ -25,6 +25,11 @@ export default function SolicitarTiendaPage() {
         whatsappNumber: '',
         email: '',
     });
+
+    const [logoFile, setLogoFile] = useState<File | null>(null);
+    const [coverFile, setCoverFile] = useState<File | null>(null);
+    const [logoPreview, setLogoPreview] = useState<string>('');
+    const [coverPreview, setCoverPreview] = useState<string>('');
 
     const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -56,6 +61,48 @@ export default function SolicitarTiendaPage() {
         // Clear error for this field
         if (errors[name]) {
             setErrors((prev) => ({ ...prev, [name]: '' }));
+        }
+    };
+
+    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'logo' | 'cover') => {
+        const file = e.target.files?.[0];
+        if (file) {
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('Por favor selecciona un archivo de imagen válido');
+                return;
+            }
+            // Validate file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('La imagen no debe superar los 5MB');
+                return;
+            }
+
+            if (type === 'logo') {
+                setLogoFile(file);
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    setLogoPreview(reader.result as string);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                setCoverFile(file);
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    setCoverPreview(reader.result as string);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+    };
+
+    const removeImage = (type: 'logo' | 'cover') => {
+        if (type === 'logo') {
+            setLogoFile(null);
+            setLogoPreview('');
+        } else {
+            setCoverFile(null);
+            setCoverPreview('');
         }
     };
 
@@ -109,6 +156,20 @@ export default function SolicitarTiendaPage() {
                 return;
             }
 
+            // Upload images first
+            let logoUrl = '';
+            let coverUrl = '';
+
+            if (logoFile) {
+                const logoId = await uploadImage(logoFile);
+                logoUrl = getImageUrl(logoId);
+            }
+
+            if (coverFile) {
+                const coverId = await uploadImage(coverFile);
+                coverUrl = getImageUrl(coverId);
+            }
+
             await createVendorRequest({
                 userId: user.$id,
                 businessName: formData.businessName,
@@ -118,6 +179,8 @@ export default function SolicitarTiendaPage() {
                 contactType: formData.contactType,
                 whatsappNumber: formData.whatsappNumber || undefined,
                 email: formData.email,
+                logo: logoUrl || undefined,
+                coverImage: coverUrl || undefined,
             });
 
             setSubmitted(true);
@@ -350,6 +413,102 @@ export default function SolicitarTiendaPage() {
                                     </p>
                                 )}
                             </div>
+                        </div>
+
+                        {/* Logo Image Upload */}
+                        <div>
+                            <label className="block text-sm font-semibold text-gray-900 mb-2">
+                                Logo del Negocio (Opcional)
+                            </label>
+                            <p className="text-sm text-gray-500 mb-3">
+                                Imagen cuadrada recomendada. Máximo 5MB.
+                            </p>
+                            {!logoPreview ? (
+                                <div className="relative">
+                                    <input
+                                        type="file"
+                                        id="logo-upload"
+                                        accept="image/*"
+                                        onChange={(e) => handleImageChange(e, 'logo')}
+                                        className="hidden"
+                                    />
+                                    <label
+                                        htmlFor="logo-upload"
+                                        className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-emerald-500 hover:bg-emerald-50 transition-colors"
+                                    >
+                                        <Upload className="text-gray-400 mb-2" size={32} />
+                                        <span className="text-sm text-gray-600 font-medium">
+                                            Click para subir logo
+                                        </span>
+                                        <span className="text-xs text-gray-500 mt-1">
+                                            JPG, PNG o WEBP (max. 5MB)
+                                        </span>
+                                    </label>
+                                </div>
+                            ) : (
+                                <div className="relative w-40 h-40 mx-auto">
+                                    <img
+                                        src={logoPreview}
+                                        alt="Logo preview"
+                                        className="w-full h-full object-cover rounded-lg border-2 border-gray-200"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => removeImage('logo')}
+                                        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                                    >
+                                        <X size={16} />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Cover Image Upload */}
+                        <div>
+                            <label className="block text-sm font-semibold text-gray-900 mb-2">
+                                Foto de Portada (Opcional)
+                            </label>
+                            <p className="text-sm text-gray-500 mb-3">
+                                Imagen horizontal recomendada (16:9). Máximo 5MB.
+                            </p>
+                            {!coverPreview ? (
+                                <div className="relative">
+                                    <input
+                                        type="file"
+                                        id="cover-upload"
+                                        accept="image/*"
+                                        onChange={(e) => handleImageChange(e, 'cover')}
+                                        className="hidden"
+                                    />
+                                    <label
+                                        htmlFor="cover-upload"
+                                        className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-emerald-500 hover:bg-emerald-50 transition-colors"
+                                    >
+                                        <ImageIcon className="text-gray-400 mb-2" size={32} />
+                                        <span className="text-sm text-gray-600 font-medium">
+                                            Click para subir portada
+                                        </span>
+                                        <span className="text-xs text-gray-500 mt-1">
+                                            JPG, PNG o WEBP (max. 5MB)
+                                        </span>
+                                    </label>
+                                </div>
+                            ) : (
+                                <div className="relative w-full h-48">
+                                    <img
+                                        src={coverPreview}
+                                        alt="Cover preview"
+                                        className="w-full h-full object-cover rounded-lg border-2 border-gray-200"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => removeImage('cover')}
+                                        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
+                                    >
+                                        <X size={16} />
+                                    </button>
+                                </div>
+                            )}
                         </div>
 
                         {/* Contact Type */}

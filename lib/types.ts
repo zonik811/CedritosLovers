@@ -121,6 +121,8 @@ export interface VendorRequest {
     contactType: ContactType;
     whatsappNumber?: string;
     email: string;
+    logo?: string;
+    coverImage?: string;
     status: VendorStatus;
     adminNotes?: string;
     submittedAt: string;

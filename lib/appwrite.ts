@@ -27,4 +27,4 @@ export const COLLECTION_IDS = {
     VENDOR_REQUESTS: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_VENDOR_REQUESTS || 'vendor_requests',
 };
 
-export const BUCKET_ID = process.env.NEXT_PUBLIC_APPWRITE_BUCKET_IMAGES || 'images';
+export const BUCKET_ID = process.env.NEXT_PUBLIC_APPWRITE_BUCKET_IMAGES || 'vendor-images';

@@ -115,13 +115,14 @@ export default function AdminDashboard() {
                 contactType: request.contactType,
                 whatsappNumber: request.whatsappNumber || '',
                 catalogUrl: (request as any).catalogUrl || '',
+                logo: request.logo || '',
+                coverImage: request.coverImage || '',
                 address: (request as any).address || 'Por definir',
                 hours: 'Lun-Dom 9:00-18:00',
                 status: 'approved' as VendorStatus,
                 isActive: true,
                 averageRating: 0,
                 totalReviews: 0,
-                coverImage: '',
             };
 
             await databases.createDocument(
@@ -480,8 +481,8 @@ export default function AdminDashboard() {
                                                         📍 {event.location}
                                                     </span>
                                                     <span className={`px-2 py-1 rounded-full text-xs ${event.isActive
-                                                            ? 'bg-green-100 text-green-700'
-                                                            : 'bg-gray-100 text-gray-700'
+                                                        ? 'bg-green-100 text-green-700'
+                                                        : 'bg-gray-100 text-gray-700'
                                                         }`}>
                                                         {event.isActive ? 'Activo' : 'Inactivo'}
                                                     </span>
