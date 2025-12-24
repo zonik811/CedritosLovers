@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
+import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
 import { Menu, X, ChevronDown, ChevronRight } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { getCategories, getSubcategoriesByCategory } from '@/lib/api';
@@ -17,6 +18,7 @@ export default function Navbar() {
     const [showCatalogDropdown, setShowCatalogDropdown] = useState(false);
     const [mobileCatalogExpanded, setMobileCatalogExpanded] = useState(false);
     const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
+    const [userRole, setUserRole] = useState<string | null>(null);
     const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     // Load categories and subcategories
@@ -41,6 +43,28 @@ export default function Navbar() {
         }
         loadCatalogData();
     }, []);
+
+    // Load user role
+    useEffect(() => {
+        async function loadUserRole() {
+            if (user) {
+                try {
+                    const profile = await databases.getDocument(
+                        DATABASE_ID,
+                        COLLECTION_IDS.USERS,
+                        user.$id
+                    );
+                    setUserRole(profile.role);
+                } catch (error) {
+                    console.error('Error loading user role:', error);
+                    setUserRole(null);
+                }
+            } else {
+                setUserRole(null);
+            }
+        }
+        loadUserRole();
+    }, [user]);
 
     return (
         <nav className="bg-white shadow-md sticky top-0 z-50">
@@ -190,12 +214,22 @@ export default function Navbar() {
                         {!loading && (
                             user ? (
                                 <div className="flex items-center gap-3">
-                                    <Link
-                                        href="/admin"
-                                        className="px-4 py-2 text-gray-700 hover:text-emerald-600 font-medium transition-colors"
-                                    >
-                                        Admin
-                                    </Link>
+                                    {userRole === 'entrepreneur' && (
+                                        <Link
+                                            href="/mi-negocio"
+                                            className="px-4 py-2 text-gray-700 hover:text-emerald-600 font-medium transition-colors"
+                                        >
+                                            Mi Negocio
+                                        </Link>
+                                    )}
+                                    {userRole === 'admin' && (
+                                        <Link
+                                            href="/admin"
+                                            className="px-4 py-2 text-gray-700 hover:text-emerald-600 font-medium transition-colors"
+                                        >
+                                            Admin
+                                        </Link>
+                                    )}
                                     <span className="text-sm text-gray-700">
                                         Hola, <span className="font-semibold">{user.name}</span>
                                     </span>
@@ -345,10 +379,28 @@ export default function Navbar() {
                         {/* Mobile Auth Buttons */}
                         {!loading && (
                             user ? (
-                                <div className="px-3 py-3 border-t border-gray-200 mt-2">
+                                <div className="px-3 py-3 border-t border-gray-200 mt-2 space-y-2">
                                     <p className="text-sm text-gray-600 mb-2">
                                         Hola, <span className="font-semibold text-gray-900">{user.name}</span>
                                     </p>
+                                    {userRole === 'entrepreneur' && (
+                                        <Link
+                                            href="/mi-negocio"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="block w-full px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium text-center"
+                                        >
+                                            Mi Negocio
+                                        </Link>
+                                    )}
+                                    {userRole === 'admin' && (
+                                        <Link
+                                            href="/admin"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="block w-full px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium text-center"
+                                        >
+                                            Admin
+                                        </Link>
+                                    )}
                                     <button
                                         onClick={() => {
                                             logout();
