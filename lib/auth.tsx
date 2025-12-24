@@ -44,27 +44,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     async function register(email: string, password: string, name: string) {
-        const newUser = await account.create(ID.unique(), email, password, name);
-
-        // Create user profile with 'client' role by default
         try {
-            await databases.createDocument(
-                DATABASE_ID,
-                COLLECTION_IDS.USERS,
-                newUser.$id,
-                {
-                    userId: newUser.$id,
-                    displayName: name,
-                    role: 'client',
-                    createdAt: new Date().toISOString(),
-                    updatedAt: new Date().toISOString(),
-                }
-            );
-        } catch (error) {
-            console.error('Error creating user profile:', error);
-        }
+            // Create user in Appwrite Auth
+            const newUser = await account.create(ID.unique(), email, password, name);
 
-        await login(email, password);
+            // Create user profile with 'client' role by default
+            try {
+                await databases.createDocument(
+                    DATABASE_ID,
+                    COLLECTION_IDS.USERS,
+                    newUser.$id,
+                    {
+                        userId: newUser.$id,
+                        displayName: name,
+                        role: 'client',
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                    }
+                );
+                console.log('✅ User profile created successfully');
+            } catch (error: any) {
+                console.error('❌ Error creating user profile:', error);
+                console.error('Error details:', JSON.stringify(error, null, 2));
+                // Delete the auth user if profile creation fails
+                try {
+                    await account.deleteSession('current');
+                } catch (e) {
+                    // Ignore cleanup errors
+                }
+                throw new Error(`No se pudo crear el perfil de usuario: ${error.message || 'Error desconocido'}`);
+            }
+
+            // Login after successful registration
+            await login(email, password);
+        } catch (error: any) {
+            console.error('Registration error:', error);
+            throw error;
+        }
     }
 
     return (
