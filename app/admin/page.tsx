@@ -55,9 +55,19 @@ export default function AdminDashboard() {
                     loadVendors();
                     loadNews();
                     loadEvents();
-                } catch (error) {
+                } catch (error: any) {
                     console.error('Error checking admin access:', error);
+
+                    // If user profile doesn't exist, show specific error
+                    if (error.code === 404) {
+                        alert('Tu cuenta no tiene un perfil de usuario. Por favor contacta al administrador del sistema.');
+                        setLoading(false);
+                        return;
+                    }
+
                     router.push('/');
+                } finally {
+                    setLoading(false);
                 }
             }
         }
@@ -456,8 +466,8 @@ export default function AdminDashboard() {
                                                     {vendor.name}
                                                 </h3>
                                                 <span className={`px-3 py-1 rounded-full text-xs font-semibold ${vendor.isActive
-                                                        ? 'bg-green-100 text-green-700'
-                                                        : 'bg-gray-100 text-gray-700'
+                                                    ? 'bg-green-100 text-green-700'
+                                                    : 'bg-gray-100 text-gray-700'
                                                     }`}>
                                                     {vendor.isActive ? 'Activo' : 'Inactivo'}
                                                 </span>
@@ -482,8 +492,8 @@ export default function AdminDashboard() {
                                             <button
                                                 onClick={() => handleToggleVendorStatus(vendor.$id, vendor.isActive)}
                                                 className={`px-4 py-2 rounded-lg transition-colors flex items-center gap-2 ${vendor.isActive
-                                                        ? 'bg-yellow-600 text-white hover:bg-yellow-700'
-                                                        : 'bg-green-600 text-white hover:bg-green-700'
+                                                    ? 'bg-yellow-600 text-white hover:bg-yellow-700'
+                                                    : 'bg-green-600 text-white hover:bg-green-700'
                                                     }`}
                                             >
                                                 {vendor.isActive ? (
