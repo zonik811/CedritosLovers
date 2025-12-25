@@ -10,6 +10,7 @@ import { getAllVendors, deleteVendor, toggleVendorStatus } from '@/lib/api';
 import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar } from 'lucide-react';
 import NewsFormModal from '@/components/NewsFormModal';
 import EventFormModal from '@/components/EventFormModal';
+import VendorEditModal from '@/components/VendorEditModal';
 
 type TabType = 'requests' | 'vendors' | 'news' | 'events';
 
@@ -28,6 +29,8 @@ export default function AdminDashboard() {
     const [editingNews, setEditingNews] = useState<News | undefined>();
     const [showEventModal, setShowEventModal] = useState(false);
     const [editingEvent, setEditingEvent] = useState<Event | undefined>();
+    const [showVendorModal, setShowVendorModal] = useState(false);
+    const [editingVendor, setEditingVendor] = useState<Vendor | undefined>();
 
     useEffect(() => {
         if (!authLoading && !user) {
@@ -135,6 +138,22 @@ export default function AdminDashboard() {
         } catch (error: any) {
             console.error('Error deleting vendor:', error);
             alert(`❌ Error: ${error.message}`);
+        }
+    }
+
+    async function handleSaveVendor(vendorId: string, updates: Partial<Vendor>) {
+        try {
+            await databases.updateDocument(
+                DATABASE_ID,
+                COLLECTION_IDS.VENDORS,
+                vendorId,
+                updates
+            );
+            alert('✅ Vendedor actualizado exitosamente');
+            loadVendors();
+        } catch (error: any) {
+            console.error('Error updating vendor:', error);
+            throw error;
         }
     }
 
@@ -490,6 +509,16 @@ export default function AdminDashboard() {
                                         </div>
                                         <div className="flex gap-2 ml-6">
                                             <button
+                                                onClick={() => {
+                                                    setEditingVendor(vendor);
+                                                    setShowVendorModal(true);
+                                                }}
+                                                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+                                            >
+                                                <Pencil size={16} />
+                                                Editar
+                                            </button>
+                                            <button
                                                 onClick={() => handleToggleVendorStatus(vendor.$id, vendor.isActive)}
                                                 className={`px-4 py-2 rounded-lg transition-colors flex items-center gap-2 ${vendor.isActive
                                                     ? 'bg-yellow-600 text-white hover:bg-yellow-700'
@@ -688,6 +717,18 @@ export default function AdminDashboard() {
                     }}
                     onSuccess={handleEventSuccess}
                     editingEvent={editingEvent}
+                />
+            )}
+
+            {/* Vendor Edit Modal */}
+            {showVendorModal && editingVendor && (
+                <VendorEditModal
+                    vendor={editingVendor}
+                    onClose={() => {
+                        setShowVendorModal(false);
+                        setEditingVendor(undefined);
+                    }}
+                    onSave={(updates) => handleSaveVendor(editingVendor.$id, updates)}
                 />
             )}
         </div>
