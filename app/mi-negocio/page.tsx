@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
 import { getVendorByUserId, updateVendor, uploadImage, getImageUrl } from '@/lib/api';
-import type { Vendor } from '@/lib/types';
+import type { Vendor, ContactType } from '@/lib/types';
 import { Loader2, Store, Save, Upload, X, Image as ImageIcon } from 'lucide-react';
 import Link from 'next/link';
 
@@ -19,7 +19,7 @@ export default function MiNegocioPage() {
 
     const [formData, setFormData] = useState({
         description: '',
-        contactType: 'whatsapp' as 'whatsapp' | 'digital_catalog',
+        contactType: 'whatsapp' as ContactType,
         whatsappNumber: '',
         catalogUrl: '',
         address: '',
