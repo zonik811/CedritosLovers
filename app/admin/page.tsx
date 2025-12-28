@@ -6,11 +6,12 @@ import { useAuth } from '@/lib/auth';
 import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
 import { Query, ID } from 'appwrite';
 import type { VendorRequest, VendorStatus, News, Event, Vendor, SeniorActivity } from '@/lib/types';
-import { getAllVendors, deleteVendor, toggleVendorStatus, getAllSeniorActivities, deleteSeniorActivity, updateVendor } from '@/lib/api';
+import { getAllVendors, deleteVendor, toggleVendorStatus, getAllSeniorActivities, deleteSeniorActivity, updateVendor, createSeniorActivity, updateSeniorActivity } from '@/lib/api';
 import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar, Users } from 'lucide-react';
 import NewsFormModal from '@/components/NewsFormModal';
 import EventFormModal from '@/components/EventFormModal';
 import VendorEditModal from '@/components/VendorEditModal';
+import SeniorActivityFormModal from '@/components/SeniorActivityFormModal';
 
 type TabType = 'requests' | 'vendors' | 'news' | 'events' | 'senior';
 type SeniorSubTab = 'activities' | 'services';
@@ -34,6 +35,8 @@ export default function AdminDashboard() {
     const [editingVendor, setEditingVendor] = useState<Vendor | undefined>();
     const [seniorActivities, setSeniorActivities] = useState<SeniorActivity[]>([]);
     const [seniorSubTab, setSeniorSubTab] = useState<SeniorSubTab>('activities');
+    const [showSeniorActivityModal, setShowSeniorActivityModal] = useState(false);
+    const [editingSeniorActivity, setEditingSeniorActivity] = useState<SeniorActivity | undefined>();
 
     useEffect(() => {
         if (!authLoading && !user) {
@@ -199,6 +202,36 @@ export default function AdminDashboard() {
             console.error('Error toggling senior friendly:', error);
             alert(`❌ Error: ${error.message}`);
         }
+    }
+
+    async function handleSaveSeniorActivity(activityData: Omit<SeniorActivity, '$id' | '$createdAt' | '$updatedAt'>) {
+        try {
+            if (editingSeniorActivity) {
+                // Update existing activity
+                await updateSeniorActivity(editingSeniorActivity.$id, activityData);
+                alert('✅ Actividad actualizada');
+            } else {
+                // Create new activity
+                await createSeniorActivity(activityData);
+                alert('✅ Actividad creada');
+            }
+            loadSeniorActivities();
+            setShowSeniorActivityModal(false);
+            setEditingSeniorActivity(undefined);
+        } catch (error: any) {
+            console.error('Error saving activity:', error);
+            throw error; // Let modal handle the error
+        }
+    }
+
+    function handleEditSeniorActivity(activity: SeniorActivity) {
+        setEditingSeniorActivity(activity);
+        setShowSeniorActivityModal(true);
+    }
+
+    function handleNewSeniorActivity() {
+        setEditingSeniorActivity(undefined);
+        setShowSeniorActivityModal(true);
     }
 
     async function loadEvents() {
@@ -792,6 +825,7 @@ export default function AdminDashboard() {
                                 <div className="flex justify-between items-center mb-6">
                                     <h2 className="text-2xl font-bold text-gray-900">Actividades</h2>
                                     <button
+                                        onClick={handleNewSeniorActivity}
                                         className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors flex items-center gap-2"
                                     >
                                         <Plus size={20} />
@@ -842,6 +876,7 @@ export default function AdminDashboard() {
                                                 </div>
                                                 <div className="flex gap-2">
                                                     <button
+                                                        onClick={() => handleEditSeniorActivity(activity)}
                                                         className="flex-1 px-3 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm flex items-center justify-center gap-2"
                                                     >
                                                         <Pencil size={14} />
@@ -956,6 +991,18 @@ export default function AdminDashboard() {
                         setEditingVendor(undefined);
                     }}
                     onSave={(updates) => handleSaveVendor(editingVendor.$id, updates)}
+                />
+            )}
+
+            {/* Senior Activity Form Modal */}
+            {showSeniorActivityModal && (
+                <SeniorActivityFormModal
+                    activity={editingSeniorActivity}
+                    onClose={() => {
+                        setShowSeniorActivityModal(false);
+                        setEditingSeniorActivity(undefined);
+                    }}
+                    onSave={handleSaveSeniorActivity}
                 />
             )}
         </div>
