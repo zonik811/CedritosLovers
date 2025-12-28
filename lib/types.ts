@@ -48,10 +48,11 @@ export interface Vendor {
     coverImage?: string;
     hours?: string;
     address?: string;
+    isActive: boolean;
     averageRating: number;
     totalReviews: number;
     status: VendorStatus;
-    isActive: boolean;
+    isSeniorFriendly?: boolean;
     $createdAt: string;
     $updatedAt: string;
 }
@@ -128,4 +129,19 @@ export interface VendorRequest {
     submittedAt: string;
     reviewedAt?: string;
     reviewedBy?: string;
+}
+
+export interface SeniorActivity {
+    $id: string;
+    title: string;
+    description: string;
+    activityDate: string;
+    location?: string;
+    responsibleName?: string;
+    contactInfo?: string;
+    image?: string;
+    isActive: boolean;
+    createdBy: string;
+    $createdAt: string;
+    $updatedAt: string;
 }

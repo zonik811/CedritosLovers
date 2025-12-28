@@ -8,7 +8,8 @@ import type {
     News,
     Event,
     BusRoute,
-    VendorRequest
+    VendorRequest,
+    SeniorActivity
 } from './types';
 
 // Categories
@@ -292,4 +293,77 @@ export async function uploadImage(file: File) {
 
 export function getImageUrl(fileId: string) {
     return `https://cloud.appwrite.io/v1/storage/buckets/${BUCKET_ID}/files/${fileId}/view?project=${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}`;
+}
+
+// ========== SENIOR ACTIVITIES ==========
+
+export async function getSeniorActivities() {
+    const response = await databases.listDocuments(
+        DATABASE_ID,
+        COLLECTION_IDS.SENIOR_ACTIVITIES,
+        [Query.equal('isActive', true), Query.orderDesc('activityDate'), Query.limit(50)]
+    );
+    return response.documents as unknown as SeniorActivity[];
+}
+
+export async function getAllSeniorActivities() {
+    const response = await databases.listDocuments(
+        DATABASE_ID,
+        COLLECTION_IDS.SENIOR_ACTIVITIES,
+        [Query.orderDesc('activityDate'), Query.limit(100)]
+    );
+    return response.documents as unknown as SeniorActivity[];
+}
+
+export async function getSeniorActivityById(activityId: string) {
+    const response = await databases.getDocument(
+        DATABASE_ID,
+        COLLECTION_IDS.SENIOR_ACTIVITIES,
+        activityId
+    );
+    return response as unknown as SeniorActivity;
+}
+
+export async function createSeniorActivity(data: Omit<SeniorActivity, '$id' | '$createdAt' | '$updatedAt'>) {
+    const response = await databases.createDocument(
+        DATABASE_ID,
+        COLLECTION_IDS.SENIOR_ACTIVITIES,
+        ID.unique(),
+        data
+    );
+    return response as unknown as SeniorActivity;
+}
+
+export async function updateSeniorActivity(activityId: string, data: Partial<SeniorActivity>) {
+    const response = await databases.updateDocument(
+        DATABASE_ID,
+        COLLECTION_IDS.SENIOR_ACTIVITIES,
+        activityId,
+        data
+    );
+    return response as unknown as SeniorActivity;
+}
+
+export async function deleteSeniorActivity(activityId: string) {
+    await databases.deleteDocument(
+        DATABASE_ID,
+        COLLECTION_IDS.SENIOR_ACTIVITIES,
+        activityId
+    );
+}
+
+// ========== SENIOR-FRIENDLY VENDORS ==========
+
+export async function getSeniorFriendlyVendors() {
+    const response = await databases.listDocuments(
+        DATABASE_ID,
+        COLLECTION_IDS.VENDORS,
+        [
+            Query.equal('isActive', true),
+            Query.equal('isSeniorFriendly', true),
+            Query.equal('status', 'approved'),
+            Query.limit(100)
+        ]
+    );
+    return response.documents as unknown as Vendor[];
 }
