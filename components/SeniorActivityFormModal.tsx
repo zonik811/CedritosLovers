@@ -130,7 +130,7 @@ export default function SeniorActivityFormModal({ activity, onClose, onSave }: S
                             required
                             value={formData.title}
                             onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                            className="w-full px-4 py-2 border-2 border-gray-400 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900"
                             placeholder="Ej: Yoga para Adultos Mayores"
                         />
                     </div>
@@ -145,7 +145,7 @@ export default function SeniorActivityFormModal({ activity, onClose, onSave }: S
                             value={formData.description}
                             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                             rows={4}
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                            className="w-full px-4 py-2 border-2 border-gray-400 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900"
                             placeholder="Describe la actividad..."
                         />
                     </div>
@@ -161,7 +161,7 @@ export default function SeniorActivityFormModal({ activity, onClose, onSave }: S
                             required
                             value={formData.activityDate}
                             onChange={(e) => setFormData({ ...formData, activityDate: e.target.value })}
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                            className="w-full px-4 py-2 border-2 border-gray-400 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900"
                         />
                     </div>
 
@@ -175,7 +175,7 @@ export default function SeniorActivityFormModal({ activity, onClose, onSave }: S
                             type="text"
                             value={formData.location}
                             onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                            className="w-full px-4 py-2 border-2 border-gray-400 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900"
                             placeholder="Ej: Salón Comunal, Parque Principal"
                         />
                     </div>
@@ -190,7 +190,7 @@ export default function SeniorActivityFormModal({ activity, onClose, onSave }: S
                             type="text"
                             value={formData.responsibleName}
                             onChange={(e) => setFormData({ ...formData, responsibleName: e.target.value })}
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                            className="w-full px-4 py-2 border-2 border-gray-400 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900"
                             placeholder="Nombre del responsable"
                         />
                     </div>
@@ -205,7 +205,7 @@ export default function SeniorActivityFormModal({ activity, onClose, onSave }: S
                             type="text"
                             value={formData.contactInfo}
                             onChange={(e) => setFormData({ ...formData, contactInfo: e.target.value })}
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                            className="w-full px-4 py-2 border-2 border-gray-400 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900"
                             placeholder="Teléfono o email"
                         />
                     </div>
