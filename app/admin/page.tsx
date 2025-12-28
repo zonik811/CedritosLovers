@@ -5,14 +5,15 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
 import { Query, ID } from 'appwrite';
-import type { VendorRequest, VendorStatus, News, Event, Vendor } from '@/lib/types';
-import { getAllVendors, deleteVendor, toggleVendorStatus } from '@/lib/api';
-import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar } from 'lucide-react';
+import type { VendorRequest, VendorStatus, News, Event, Vendor, SeniorActivity } from '@/lib/types';
+import { getAllVendors, deleteVendor, toggleVendorStatus, getAllSeniorActivities, deleteSeniorActivity, updateVendor } from '@/lib/api';
+import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar, Users } from 'lucide-react';
 import NewsFormModal from '@/components/NewsFormModal';
 import EventFormModal from '@/components/EventFormModal';
 import VendorEditModal from '@/components/VendorEditModal';
 
-type TabType = 'requests' | 'vendors' | 'news' | 'events';
+type TabType = 'requests' | 'vendors' | 'news' | 'events' | 'senior';
+type SeniorSubTab = 'activities' | 'services';
 
 export default function AdminDashboard() {
     const router = useRouter();
@@ -31,6 +32,8 @@ export default function AdminDashboard() {
     const [editingEvent, setEditingEvent] = useState<Event | undefined>();
     const [showVendorModal, setShowVendorModal] = useState(false);
     const [editingVendor, setEditingVendor] = useState<Vendor | undefined>();
+    const [seniorActivities, setSeniorActivities] = useState<SeniorActivity[]>([]);
+    const [seniorSubTab, setSeniorSubTab] = useState<SeniorSubTab>('activities');
 
     useEffect(() => {
         if (!authLoading && !user) {
@@ -154,6 +157,38 @@ export default function AdminDashboard() {
         } catch (error: any) {
             console.error('Error updating vendor:', error);
             throw error;
+        }
+    }
+
+    async function loadSeniorActivities() {
+        try {
+            const activities = await getAllSeniorActivities();
+            setSeniorActivities(activities);
+        } catch (error: any) {
+            console.error('Error loading senior activities:', error);
+        }
+    }
+
+    async function handleDeleteSeniorActivity(activityId: string, title: string) {
+        if (!confirm(`¿Eliminar "${title}"?`)) return;
+
+        try {
+            await deleteSeniorActivity(activityId);
+            alert('✅ Actividad eliminada');
+            loadSeniorActivities();
+        } catch (error: any) {
+            console.error('Error deleting activity:', error);
+            alert(`❌ Error: ${error.message}`);
+        }
+    }
+
+    async function handleToggleSeniorFriendly(vendorId: string, currentValue: boolean) {
+        try {
+            await updateVendor(vendorId, { isSeniorFriendly: !currentValue });
+            loadVendors();
+        } catch (error: any) {
+            console.error('Error toggling senior friendly:', error);
+            alert(`❌ Error: ${error.message}`);
         }
     }
 
