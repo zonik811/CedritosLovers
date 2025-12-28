@@ -195,6 +195,15 @@ export default function Navbar() {
                             Eventos
                         </Link>
                         <Link
+                            href="/adulto-mayor"
+                            className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${pathname === '/adulto-mayor'
+                                ? 'text-emerald-600 bg-emerald-50'
+                                : 'text-gray-700 hover:text-emerald-600 hover:bg-gray-50'
+                                }`}
+                        >
+                            Adulto Mayor
+                        </Link>
+                        <Link
                             href="/horarios-buses"
                             className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${pathname === '/horarios-buses'
                                 ? 'text-emerald-600 bg-emerald-50'
@@ -356,6 +365,16 @@ export default function Navbar() {
                                 }`}
                         >
                             Eventos
+                        </Link>
+                        <Link
+                            href="/adulto-mayor"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`block px-3 py-2 rounded-md text-base font-medium ${pathname === '/adulto-mayor'
+                                ? 'text-emerald-600 bg-emerald-50'
+                                : 'text-gray-700 hover:text-emerald-600 hover:bg-gray-50'
+                                }`}
+                        >
+                            Adulto Mayor
                         </Link>
                         <Link
                             href="/horarios-buses"
