@@ -52,15 +52,24 @@ export default function AdminDashboard() {
                     );
                     setUserRole(profile.role);
 
-                    if (profile.role !== 'admin') {
+                    // Allow admin and senior_coordinator
+                    if (profile.role !== 'admin' && profile.role !== 'senior_coordinator') {
                         router.push('/');
                         return;
                     }
 
-                    loadRequests();
-                    loadVendors();
-                    loadNews();
-                    loadEvents();
+                    // If senior_coordinator, only load senior data and set active tab
+                    if (profile.role === 'senior_coordinator') {
+                        setActiveTab('senior');
+                        loadSeniorActivities();
+                        loadVendors(); // Needed for services sub-tab
+                    } else {
+                        // Admin loads everything
+                        loadRequests();
+                        loadVendors();
+                        loadNews();
+                        loadEvents();
+                    }
                 } catch (error: any) {
                     console.error('Error checking admin access:', error);
 
@@ -377,62 +386,66 @@ export default function AdminDashboard() {
                 <div className="bg-white rounded-lg shadow mb-6">
                     <div className="border-b border-gray-200">
                         <div className="flex">
-                            <button
-                                onClick={() => setActiveTab('requests')}
-                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'requests'
-                                    ? 'border-emerald-600 text-emerald-600'
-                                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-2">
-                                    <Store size={20} />
-                                    Solicitudes de Vendedores
-                                    {requests.length > 0 && (
-                                        <span className="bg-emerald-600 text-white text-xs px-2 py-1 rounded-full">
-                                            {requests.length}
-                                        </span>
-                                    )}
-                                </div>
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('vendors')}
-                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'vendors'
-                                    ? 'border-emerald-600 text-emerald-600'
-                                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-2">
-                                    <Store size={20} />
-                                    Vendedores
-                                    <span className="text-xs text-gray-500">({vendors.length})</span>
-                                </div>
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('news')}
-                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'news'
-                                    ? 'border-emerald-600 text-emerald-600'
-                                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-2">
-                                    <Newspaper size={20} />
-                                    Noticias
-                                    <span className="text-xs text-gray-500">({news.length})</span>
-                                </div>
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('events')}
-                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'events'
-                                    ? 'border-emerald-600 text-emerald-600'
-                                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-2">
-                                    <Calendar size={20} />
-                                    Eventos
-                                    <span className="text-xs text-gray-500">({events.length})</span>
-                                </div>
-                            </button>
+                            {userRole === 'admin' && (
+                                <>
+                                    <button
+                                        onClick={() => setActiveTab('requests')}
+                                        className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'requests'
+                                            ? 'border-emerald-600 text-emerald-600'
+                                            : 'border-transparent text-gray-600 hover:text-gray-900'
+                                            }`}
+                                    >
+                                        <div className="flex items-center gap-2">
+                                            <Store size={20} />
+                                            Solicitudes de Vendedores
+                                            {requests.length > 0 && (
+                                                <span className="bg-emerald-600 text-white text-xs px-2 py-1 rounded-full">
+                                                    {requests.length}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </button>
+                                    <button
+                                        onClick={() => setActiveTab('vendors')}
+                                        className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'vendors'
+                                            ? 'border-emerald-600 text-emerald-600'
+                                            : 'border-transparent text-gray-600 hover:text-gray-900'
+                                            }`}
+                                    >
+                                        <div className="flex items-center gap-2">
+                                            <Store size={20} />
+                                            Vendedores
+                                            <span className="text-xs text-gray-500">({vendors.length})</span>
+                                        </div>
+                                    </button>
+                                    <button
+                                        onClick={() => setActiveTab('news')}
+                                        className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'news'
+                                            ? 'border-emerald-600 text-emerald-600'
+                                            : 'border-transparent text-gray-600 hover:text-gray-900'
+                                            }`}
+                                    >
+                                        <div className="flex items-center gap-2">
+                                            <Newspaper size={20} />
+                                            Noticias
+                                            <span className="text-xs text-gray-500">({news.length})</span>
+                                        </div>
+                                    </button>
+                                    <button
+                                        onClick={() => setActiveTab('events')}
+                                        className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'events'
+                                            ? 'border-emerald-600 text-emerald-600'
+                                            : 'border-transparent text-gray-600 hover:text-gray-900'
+                                            }`}
+                                    >
+                                        <div className="flex items-center gap-2">
+                                            <Calendar size={20} />
+                                            Eventos
+                                            <span className="text-xs text-gray-500">({events.length})</span>
+                                        </div>
+                                    </button>
+                                </>
+                            )}
                             <button
                                 onClick={() => {
                                     setActiveTab('senior');

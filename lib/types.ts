@@ -1,6 +1,6 @@
 // TypeScript types matching Appwrite database schema
 
-export type UserRole = 'client' | 'entrepreneur' | 'admin';
+export type UserRole = 'client' | 'entrepreneur' | 'admin' | 'senior_coordinator';
 
 export interface UserProfile {
     $id: string;

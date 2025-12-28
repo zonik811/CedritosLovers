@@ -231,6 +231,14 @@ export default function Navbar() {
                                             Admin
                                         </Link>
                                     )}
+                                    {userRole === 'senior_coordinator' && (
+                                        <Link
+                                            href="/admin"
+                                            className="px-4 py-2 text-gray-700 hover:text-emerald-600 font-medium transition-colors"
+                                        >
+                                            Coordinador
+                                        </Link>
+                                    )}
                                     {userRole === 'entrepreneur' && (
                                         <Link
                                             href="/mi-negocio"
@@ -409,6 +417,15 @@ export default function Navbar() {
                                             className="block w-full px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium text-center"
                                         >
                                             Admin
+                                        </Link>
+                                    )}
+                                    {userRole === 'senior_coordinator' && (
+                                        <Link
+                                            href="/admin"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="block w-full px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium text-center"
+                                        >
+                                            Coordinador
                                         </Link>
                                     )}
                                     {userRole === 'entrepreneur' && (
