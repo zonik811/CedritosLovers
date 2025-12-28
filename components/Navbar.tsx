@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
+import { useTheme } from '@/lib/theme';
 import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
-import { Menu, X, ChevronDown, ChevronRight } from 'lucide-react';
+import { Menu, X, ChevronDown, ChevronRight, Moon, Sun } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { getCategories, getSubcategoriesByCategory } from '@/lib/api';
 import type { Category, Subcategory } from '@/lib/types';
@@ -12,6 +13,7 @@ import type { Category, Subcategory } from '@/lib/types';
 export default function Navbar() {
     const pathname = usePathname();
     const { user, loading, logout } = useAuth();
+    const { theme, toggleTheme } = useTheme();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [categories, setCategories] = useState<Category[]>([]);
     const [subcategories, setSubcategories] = useState<Record<string, Subcategory[]>>({});
@@ -111,8 +113,8 @@ export default function Navbar() {
                         >
                             <button
                                 className={`flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${pathname.startsWith('/catalogo')
-                                    ? 'text-emerald-600 bg-emerald-50'
-                                    : 'text-gray-700 hover:text-emerald-600 hover:bg-gray-50'
+                                    ? 'text-emerald-600 dark:text-emerald-400'
+                                    : 'text-gray-700 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400'
                                     }`}
                             >
                                 Catálogo
@@ -122,7 +124,7 @@ export default function Navbar() {
                             {/* Dropdown Menu */}
                             {showCatalogDropdown && (
                                 <div
-                                    className="absolute left-0 mt-1 w-64 bg-white rounded-lg shadow-xl border border-gray-200 py-2"
+                                    className="absolute left-0 mt-1 w-64 bg-white dark:bg-gray-900 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 py-2"
                                     onMouseEnter={() => {
                                         // Clear timeout when mouse enters dropdown
                                         if (closeTimeoutRef.current) {
@@ -247,12 +249,23 @@ export default function Navbar() {
                                             Mi Negocio
                                         </Link>
                                     )}
-                                    <span className="text-sm text-gray-700">
+                                    <span className="text-sm text-gray-700 dark:text-gray-300">
                                         Hola, <span className="font-semibold">{user.name}</span>
                                     </span>
                                     <button
+                                        onClick={toggleTheme}
+                                        className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                                        aria-label="Toggle dark mode"
+                                    >
+                                        {theme === 'dark' ? (
+                                            <Sun className="text-yellow-500" size={20} />
+                                        ) : (
+                                            <Moon className="text-gray-700" size={20} />
+                                        )}
+                                    </button>
+                                    <button
                                         onClick={logout}
-                                        className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium"
+                                        className="px-4 py-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors font-medium"
                                     >
                                         Salir
                                     </button>
