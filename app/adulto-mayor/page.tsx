@@ -4,12 +4,16 @@ import { useEffect, useState } from 'react';
 import { getSeniorActivities, getSeniorFriendlyVendors } from '@/lib/api';
 import type { SeniorActivity, Vendor } from '@/lib/types';
 import Link from 'next/link';
-import { Clock, MapPin, Users, Phone, Calendar, Star } from 'lucide-react';
+import { Clock, MapPin, Users, Phone, Calendar, Star, List, CalendarDays } from 'lucide-react';
+import ActivityDetailModal from '@/components/ActivityDetailModal';
+import CalendarView from '@/components/CalendarView';
 
 export default function AdultoMayorPage() {
     const [activities, setActivities] = useState<SeniorActivity[]>([]);
     const [vendors, setVendors] = useState<Vendor[]>([]);
     const [loading, setLoading] = useState(true);
+    const [selectedActivity, setSelectedActivity] = useState<SeniorActivity | null>(null);
+    const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
 
     useEffect(() => {
         loadData();
@@ -69,66 +73,100 @@ export default function AdultoMayorPage() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 {/* Sección de Actividades */}
                 <section className="mb-16">
-                    <div className="flex items-center justify-between mb-8">
+                    <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
                         <div>
                             <h2 className="text-3xl font-bold text-gray-900 mb-2">Próximas Actividades</h2>
                             <p className="text-gray-600">Participa en nuestras actividades programadas</p>
                         </div>
-                        <Calendar className="text-emerald-600" size={40} />
+
+                        {/* View Toggle */}
+                        <div className="flex gap-2 bg-gray-100 p-1 rounded-lg">
+                            <button
+                                onClick={() => setViewMode('list')}
+                                className={`px-4 py-2 rounded-md flex items-center gap-2 transition-colors ${viewMode === 'list'
+                                    ? 'bg-white text-emerald-600 shadow-sm'
+                                    : 'text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                <List size={20} />
+                                Lista
+                            </button>
+                            <button
+                                onClick={() => setViewMode('calendar')}
+                                className={`px-4 py-2 rounded-md flex items-center gap-2 transition-colors ${viewMode === 'calendar'
+                                    ? 'bg-white text-emerald-600 shadow-sm'
+                                    : 'text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                <CalendarDays size={20} />
+                                Calendario
+                            </button>
+                        </div>
                     </div>
 
                     {activities.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {activities.map(activity => (
-                                <div
-                                    key={activity.$id}
-                                    className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300"
-                                >
-                                    {activity.image && (
-                                        <div className="h-48 overflow-hidden">
-                                            <img
-                                                src={activity.image}
-                                                alt={activity.title}
-                                                className="w-full h-full object-cover"
-                                            />
-                                        </div>
-                                    )}
-                                    <div className="p-6">
-                                        <h3 className="text-xl font-bold text-gray-900 mb-3">
-                                            {activity.title}
-                                        </h3>
-                                        <p className="text-gray-600 mb-4 line-clamp-2">
-                                            {activity.description}
-                                        </p>
-                                        <div className="space-y-2 text-sm">
-                                            <div className="flex items-center text-gray-700">
-                                                <Clock className="mr-2 flex-shrink-0" size={16} />
-                                                <span className="truncate">{formatDate(activity.activityDate)}</span>
-                                            </div>
-                                            {activity.location && (
-                                                <div className="flex items-center text-gray-700">
-                                                    <MapPin className="mr-2 flex-shrink-0" size={16} />
-                                                    <span className="truncate">{activity.location}</span>
-                                                </div>
-                                            )}
-                                            {activity.contactInfo && (
-                                                <div className="flex items-center text-gray-700">
-                                                    <Phone className="mr-2 flex-shrink-0" size={16} />
-                                                    <span className="truncate">{activity.contactInfo}</span>
-                                                </div>
-                                            )}
-                                        </div>
-                                        {activity.responsibleName && (
-                                            <div className="mt-4 pt-4 border-t border-gray-200">
-                                                <p className="text-sm text-gray-600">
-                                                    <span className="font-semibold">Responsable:</span> {activity.responsibleName}
-                                                </p>
+                        viewMode === 'list' ? (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {activities.map(activity => (
+                                    <div
+                                        key={activity.$id}
+                                        onClick={() => setSelectedActivity(activity)}
+                                        className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer hover:-translate-y-1"
+                                    >
+                                        {activity.image && (
+                                            <div className="h-48 overflow-hidden">
+                                                <img
+                                                    src={activity.image}
+                                                    alt={activity.title}
+                                                    className="w-full h-full object-cover"
+                                                />
                                             </div>
                                         )}
+                                        <div className="p-6">
+                                            <h3 className="text-xl font-bold text-gray-900 mb-3">
+                                                {activity.title}
+                                            </h3>
+                                            <p className="text-gray-600 mb-4 line-clamp-2">
+                                                {activity.description}
+                                            </p>
+                                            <div className="space-y-2 text-sm">
+                                                <div className="flex items-center text-gray-700">
+                                                    <Clock className="mr-2 flex-shrink-0" size={16} />
+                                                    <span className="truncate">{formatDate(activity.activityDate)}</span>
+                                                </div>
+                                                {activity.location && (
+                                                    <div className="flex items-center text-gray-700">
+                                                        <MapPin className="mr-2 flex-shrink-0" size={16} />
+                                                        <span className="truncate">{activity.location}</span>
+                                                    </div>
+                                                )}
+                                                {activity.contactInfo && (
+                                                    <div className="flex items-center text-gray-700">
+                                                        <Phone className="mr-2 flex-shrink-0" size={16} />
+                                                        <span className="truncate">{activity.contactInfo}</span>
+                                                    </div>
+                                                )}
+                                            </div>
+                                            {activity.responsibleName && (
+                                                <div className="mt-4 pt-4 border-t border-gray-200">
+                                                    <p className="text-sm text-gray-600">
+                                                        <span className="font-semibold">Responsable:</span> {activity.responsibleName}
+                                                    </p>
+                                                </div>
+                                            )}
+                                            <div className="mt-4 text-emerald-600 font-medium text-sm">
+                                                Click para ver detalles →
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
-                        </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <CalendarView
+                                activities={activities}
+                                onActivityClick={(activity) => setSelectedActivity(activity)}
+                            />
+                        )
                     ) : (
                         <div className="bg-white rounded-xl shadow-md p-12 text-center">
                             <Calendar className="mx-auto mb-4 text-gray-400" size={48} />
@@ -227,6 +265,14 @@ export default function AdultoMayorPage() {
                     )}
                 </section>
             </div>
+
+            {/* Activity Detail Modal */}
+            {selectedActivity && (
+                <ActivityDetailModal
+                    activity={selectedActivity}
+                    onClose={() => setSelectedActivity(null)}
+                />
+            )}
         </div>
     );
 }
