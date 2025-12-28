@@ -433,6 +433,22 @@ export default function AdminDashboard() {
                                     <span className="text-xs text-gray-500">({events.length})</span>
                                 </div>
                             </button>
+                            <button
+                                onClick={() => {
+                                    setActiveTab('senior');
+                                    loadSeniorActivities();
+                                }}
+                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'senior'
+                                    ? 'border-emerald-600 text-emerald-600'
+                                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <Users size={20} />
+                                    Adulto Mayor
+                                    <span className="text-xs text-gray-500">({seniorActivities.length})</span>
+                                </div>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -727,6 +743,169 @@ export default function AdminDashboard() {
                                 ))
                             )}
                         </div>
+                    </div>
+                )}
+
+                {/* Senior (Adulto Mayor) Tab */}
+                {activeTab === 'senior' && (
+                    <div className="space-y-4">
+                        {/* Sub-tabs */}
+                        <div className="bg-white rounded-lg shadow p-4">
+                            <div className="flex gap-4 border-b">
+                                <button
+                                    onClick={() => setSeniorSubTab('activities')}
+                                    className={`px-4 py-2 font-medium border-b-2 transition-colors ${seniorSubTab === 'activities'
+                                        ? 'border-emerald-600 text-emerald-600'
+                                        : 'border-transparent text-gray-600 hover:text-gray-900'
+                                        }`}
+                                >
+                                    Actividades ({seniorActivities.length})
+                                </button>
+                                <button
+                                    onClick={() => setSeniorSubTab('services')}
+                                    className={`px-4 py-2 font-medium border-b-2 transition-colors ${seniorSubTab === 'services'
+                                        ? 'border-emerald-600 text-emerald-600'
+                                        : 'border-transparent text-gray-600 hover:text-gray-900'
+                                        }`}
+                                >
+                                    Servicios ({vendors.filter(v => v.isSeniorFriendly).length})
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Activities Sub-tab */}
+                        {seniorSubTab === 'activities' && (
+                            <div className="bg-white rounded-lg p-6">
+                                <div className="flex justify-between items-center mb-6">
+                                    <h2 className="text-2xl font-bold text-gray-900">Actividades</h2>
+                                    <button
+                                        className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors flex items-center gap-2"
+                                    >
+                                        <Plus size={20} />
+                                        Nueva Actividad
+                                    </button>
+                                </div>
+
+                                {seniorActivities.length === 0 ? (
+                                    <div className="text-center py-12">
+                                        <Calendar className="mx-auto text-gray-400 mb-4" size={48} />
+                                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                                            No hay actividades
+                                        </h3>
+                                        <p className="text-gray-600">
+                                            Crea la primera actividad para adultos mayores
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        {seniorActivities.map(activity => (
+                                            <div key={activity.$id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                                                <div className="flex justify-between items-start mb-3">
+                                                    <h3 className="font-bold text-lg text-gray-900">{activity.title}</h3>
+                                                    <span className={`px-2 py-1 rounded text-xs font-semibold ${activity.isActive
+                                                        ? 'bg-green-100 text-green-800'
+                                                        : 'bg-gray-100 text-gray-800'
+                                                        }`}>
+                                                        {activity.isActive ? 'Activo' : 'Inactivo'}
+                                                    </span>
+                                                </div>
+                                                <p className="text-gray-600 text-sm mb-3 line-clamp-2">{activity.description}</p>
+                                                <div className="space-y-1 text-sm text-gray-500 mb-4">
+                                                    <div className="flex items-center gap-2">
+                                                        <Calendar size={14} />
+                                                        {new Date(activity.activityDate).toLocaleDateString('es-ES', {
+                                                            weekday: 'long',
+                                                            year: 'numeric',
+                                                            month: 'long',
+                                                            day: 'numeric'
+                                                        })}
+                                                    </div>
+                                                    {activity.location && (
+                                                        <div className="flex items-center gap-2">
+                                                            <span>📍</span>
+                                                            {activity.location}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <div className="flex gap-2">
+                                                    <button
+                                                        className="flex-1 px-3 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm flex items-center justify-center gap-2"
+                                                    >
+                                                        <Pencil size={14} />
+                                                        Editar
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleDeleteSeniorActivity(activity.$id, activity.title)}
+                                                        className="flex-1 px-3 py-1.5 bg-red-600 text-white rounded hover:bg-red-700 transition-colors text-sm flex items-center justify-center gap-2"
+                                                    >
+                                                        <Trash2 size={14} />
+                                                        Eliminar
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Services Sub-tab */}
+                        {seniorSubTab === 'services' && (
+                            <div className="bg-white rounded-lg p-6">
+                                <div className="mb-6">
+                                    <h2 className="text-2xl font-bold text-gray-900 mb-2">Servicios para Adultos Mayores</h2>
+                                    <p className="text-gray-600">
+                                        Marca los servicios que son aptos para adultos mayores. Estos aparecerán en la sección especial.
+                                    </p>
+                                </div>
+
+                                <div className="space-y-3">
+                                    {vendors.map(vendor => (
+                                        <div
+                                            key={vendor.$id}
+                                            className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors"
+                                        >
+                                            <div className="flex items-center gap-4 flex-1">
+                                                {vendor.logo && (
+                                                    <img
+                                                        src={vendor.logo}
+                                                        alt={vendor.name}
+                                                        className="w-12 h-12 rounded-lg object-cover"
+                                                    />
+                                                )}
+                                                <div>
+                                                    <h3 className="font-semibold text-gray-900">{vendor.name}</h3>
+                                                    <p className="text-sm text-gray-600 line-clamp-1">{vendor.description}</p>
+                                                </div>
+                                            </div>
+                                            <label className="flex items-center gap-3 cursor-pointer">
+                                                <span className="text-sm font-medium text-gray-700">
+                                                    Apto para seniors
+                                                </span>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={vendor.isSeniorFriendly || false}
+                                                    onChange={() => handleToggleSeniorFriendly(vendor.$id, vendor.isSeniorFriendly || false)}
+                                                    className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500"
+                                                />
+                                            </label>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {vendors.length === 0 && (
+                                    <div className="text-center py-12">
+                                        <Store className="mx-auto text-gray-400 mb-4" size={48} />
+                                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                                            No hay vendedores
+                                        </h3>
+                                        <p className="text-gray-600">
+                                            Primero debes tener vendedores aprobados
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+                        )}
                     </div>
                 )}
             </div>
