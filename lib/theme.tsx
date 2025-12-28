@@ -52,7 +52,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 export function useTheme() {
     const context = useContext(ThemeContext);
     if (context === undefined) {
-        throw new Error('useTheme must be used within a ThemeProvider');
+        // Return default values instead of throwing - safe for build/error pages
+        return {
+            theme: 'light' as Theme,
+            toggleTheme: () => { }
+        };
     }
     return context;
 }
