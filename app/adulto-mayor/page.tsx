@@ -58,7 +58,7 @@ export default function AdultoMayorPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-white">
+        <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-white dark:from-gray-900 dark:to-gray-800">
             {/* Hero Section */}
             <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white py-20">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -75,8 +75,8 @@ export default function AdultoMayorPage() {
                 <section className="mb-16">
                     <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
                         <div>
-                            <h2 className="text-3xl font-bold text-gray-900 mb-2">Próximas Actividades</h2>
-                            <p className="text-gray-600">Participa en nuestras actividades programadas</p>
+                            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Próximas Actividades</h2>
+                            <p className="text-gray-600 dark:text-gray-400">Participa en nuestras actividades programadas</p>
                         </div>
 
                         {/* View Toggle */}
@@ -111,7 +111,7 @@ export default function AdultoMayorPage() {
                                     <div
                                         key={activity.$id}
                                         onClick={() => setSelectedActivity(activity)}
-                                        className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer hover:-translate-y-1"
+                                        className="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer hover:-translate-y-1"
                                     >
                                         {activity.image && (
                                             <div className="h-48 overflow-hidden">
