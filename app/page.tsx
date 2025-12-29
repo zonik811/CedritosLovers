@@ -61,26 +61,26 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
-              <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mb-6">
-                <Star className="text-yellow-600" size={32} />
+            <div className="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
+              <div className="w-16 h-16 bg-yellow-100 dark:bg-yellow-900 rounded-full flex items-center justify-center mb-6">
+                <Star className="text-yellow-600 dark:text-yellow-400" size={32} />
               </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-4">
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
                 Calificaciones Reales
               </h3>
-              <p className="text-gray-600">
+              <p className="text-gray-600 dark:text-gray-400">
                 Lee opiniones de tus vecinos y comparte tu experiencia para ayudar a otros.
               </p>
             </div>
 
-            <div className="bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
-              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-6">
-                <MapPin className="text-blue-600" size={32} />
+            <div className="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
+              <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mb-6">
+                <MapPin className="text-blue-600 dark:text-blue-400" size={32} />
               </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-4">
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
                 100% Gratuito
               </h3>
-              <p className="text-gray-600">
+              <p className="text-gray-600 dark:text-gray-400">
                 Sin costos ocultos. Una plataforma creada por y para la comunidad Novaterra.
               </p>
             </div>
@@ -92,10 +92,10 @@ export default function HomePage() {
       <section className="py-20 bg-white dark:bg-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
               Explora por Categorías
             </h2>
-            <p className="text-xl text-gray-600">
+            <p className="text-xl text-gray-600 dark:text-gray-400">
               Encuentra exactamente lo que necesitas
             </p>
           </div>
@@ -164,33 +164,30 @@ export default function HomePage() {
           <div className="grid md:grid-cols-3 gap-8 text-center">
             <Link
               href="/noticias"
-              className="p-6 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"
-            >
+              className="p-6 bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow">
               <div className="text-4xl mb-3">📰</div>
-              <h3 className="font-bold text-lg mb-2">Noticias</h3>
-              <p className="text-gray-600 text-sm">
+              <h3 className="font-bold text-lg mb-2 dark:text-white">Noticias</h3>
+              <p className="text-gray-600 dark:text-gray-400 text-sm">
                 Mantente al día con las novedades de la comunidad
               </p>
             </Link>
 
             <Link
               href="/eventos"
-              className="p-6 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"
-            >
+              className="p-6 bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow">
               <div className="text-4xl mb-3">📅</div>
-              <h3 className="font-bold text-lg mb-2">Eventos</h3>
-              <p className="text-gray-600 text-sm">
+              <h3 className="font-bold text-lg mb-2 dark:text-white">Eventos</h3>
+              <p className="text-gray-600 dark:text-gray-400 text-sm">
                 Descubre eventos y actividades próximas
               </p>
             </Link>
 
             <Link
               href="/rutas-bus"
-              className="p-6 bg-white rounded-lg shadow hover:shadow-lg transition-shadow"
-            >
+              className="p-6 bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition-shadow">
               <div className="text-4xl mb-3">🚌</div>
-              <h3 className="font-bold text-lg mb-2">Rutas de Bus</h3>
-              <p className="text-gray-600 text-sm">
+              <h3 className="font-bold text-lg mb-2 dark:text-white">Rutas de Bus</h3>
+              <p className="text-gray-600 dark:text-gray-400 text-sm">
                 Consulta horarios y paradas de transporte
               </p>
             </Link>
