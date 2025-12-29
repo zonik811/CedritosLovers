@@ -39,21 +39,21 @@ export default function CatalogoPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 py-12">
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-12">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Header */}
                 <div className="text-center mb-12">
-                    <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                    <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
                         Catálogo Completo
                     </h1>
-                    <p className="text-xl text-gray-600">
+                    <p className="text-xl text-gray-600 dark:text-gray-400">
                         Explora todas las categorías y encuentra lo que necesitas
                     </p>
                 </div>
 
                 {/* Categories Grid */}
                 <div className="mb-16">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-6">
+                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
                         Explora por Categoría
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -63,7 +63,7 @@ export default function CatalogoPage() {
                                 href={`/catalogo/${category.slug}`}
                                 className="group"
                             >
-                                <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-2xl transition-all transform hover:-translate-y-2 border-2 border-transparent hover:border-emerald-300">
+                                <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg hover:shadow-2xl transition-all transform hover:-translate-y-2 border-2 border-transparent hover:border-emerald-300 dark:hover:border-emerald-500">
                                     <div className="text-center">
                                         {/* Icon */}
                                         <div className="text-7xl mb-4 transform group-hover:scale-110 transition-transform">
@@ -71,13 +71,13 @@ export default function CatalogoPage() {
                                         </div>
 
                                         {/* Category Name */}
-                                        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                                        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
                                             {category.name}
                                         </h2>
 
                                         {/* Description */}
                                         {category.description && (
-                                            <p className="text-gray-600 text-sm mb-4">
+                                            <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
                                                 {category.description}
                                             </p>
                                         )}
@@ -120,10 +120,10 @@ export default function CatalogoPage() {
                     <div className="mb-16">
                         <div className="flex items-center gap-3 mb-6">
                             <Store className="text-emerald-600" size={32} />
-                            <h2 className="text-2xl font-bold text-gray-900">
+                            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                                 Todos los Negocios
                             </h2>
-                            <span className="text-gray-500">({vendors.length})</span>
+                            <span className="text-gray-500 dark:text-gray-400">({vendors.length})</span>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             {vendors.map((vendor) => (
