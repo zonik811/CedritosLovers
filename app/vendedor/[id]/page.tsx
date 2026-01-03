@@ -138,37 +138,47 @@ export default function VendorDetailPage() {
                                 </span>
                             </div>
 
-                            {/* Status Badge */}
-                            {vendor.status === 'approved' && (
-                                <span className="inline-block bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold">
-                                    ✓ Verificado
-                                </span>
-                            )}
+                            {/* Status Badges */}
+                            <div className="flex gap-2 flex-wrap">
+                                {vendor.status === 'approved' && (
+                                    <span className="inline-block bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold">
+                                        ✓ Verificado
+                                    </span>
+                                )}
+                                {/* Delivery Only Badge */}
+                                {!vendor.address && extendedInfo?.hasDelivery && (
+                                    <span className="inline-block bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-sm font-semibold">
+                                        🚚 Solo Domicilios
+                                    </span>
+                                )}
+                            </div>
                         </div>
                     </div>
 
-                    {/* Quick Info */}
-                    <div className="grid md:grid-cols-2 gap-4 mb-8">
-                        {vendor.address && (
-                            <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
-                                <MapPin className="text-emerald-600 flex-shrink-0 mt-1" size={20} />
-                                <div>
-                                    <p className="font-medium text-gray-900">Ubicación</p>
-                                    <p className="text-gray-600">{vendor.address}</p>
+                    {/* Quick Info - Solo mostrar si hay datos */}
+                    {(vendor.address || vendor.hours) && (
+                        <div className="grid md:grid-cols-2 gap-4 mb-8">
+                            {vendor.address && (
+                                <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                                    <MapPin className="text-emerald-600 flex-shrink-0 mt-1" size={20} />
+                                    <div>
+                                        <p className="font-medium text-gray-900 dark:text-white">Ubicación</p>
+                                        <p className="text-gray-600 dark:text-gray-400">{vendor.address}</p>
+                                    </div>
                                 </div>
-                            </div>
-                        )}
+                            )}
 
-                        {vendor.hours && (
-                            <div className="flex items-start gap-3 p-4 bg-gray-50 rounded-lg">
-                                <Clock className="text-emerald-600 flex-shrink-0 mt-1" size={20} />
-                                <div>
-                                    <p className="font-medium text-gray-900">Horario</p>
-                                    <p className="text-gray-600">{vendor.hours}</p>
+                            {vendor.hours && (
+                                <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                                    <Clock className="text-emerald-600 flex-shrink-0 mt-1" size={20} />
+                                    <div>
+                                        <p className="font-medium text-gray-900 dark:text-white">Horario</p>
+                                        <p className="text-gray-600 dark:text-gray-400">{vendor.hours}</p>
+                                    </div>
                                 </div>
-                            </div>
-                        )}
-                    </div>
+                            )}
+                        </div>
+                    )}
 
                     {/* Description */}
                     <div className="mb-8">
