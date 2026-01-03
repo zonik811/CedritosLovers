@@ -145,3 +145,33 @@ export interface SeniorActivity {
     $createdAt: string;
     $updatedAt: string;
 }
+
+// Vendor Extended Info Types
+export interface VendorScheduleDay {
+    open: string;      // "09:00"
+    close: string;     // "18:00"
+    closed: boolean;   // true si está cerrado ese día
+}
+
+export interface VendorSchedule {
+    monday: VendorScheduleDay;
+    tuesday: VendorScheduleDay;
+    wednesday: VendorScheduleDay;
+    thursday: VendorScheduleDay;
+    friday: VendorScheduleDay;
+    saturday: VendorScheduleDay;
+    sunday: VendorScheduleDay;
+}
+
+export interface VendorExtendedInfo {
+    $id: string;
+    vendorId: string;
+    hasDelivery: boolean;
+    deliveryFee?: number;
+    minDeliveryAmount?: number;
+    schedule: string; // JSON string de VendorSchedule
+    specialHours?: string;
+    updated: string;
+    $createdAt: string;
+    $updatedAt: string;
+}
