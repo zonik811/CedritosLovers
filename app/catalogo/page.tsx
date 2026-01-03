@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getCategories, getVendors } from '@/lib/api';
+import { getVendorExtendedInfo } from '@/lib/vendor-extended-api';
 import type { Category, Vendor } from '@/lib/types';
 import VendorCard from '@/components/VendorCard';
 import { Loader2, Store } from 'lucide-react';
@@ -10,6 +11,7 @@ import { Loader2, Store } from 'lucide-react';
 export default function CatalogoPage() {
     const [categories, setCategories] = useState<Category[]>([]);
     const [vendors, setVendors] = useState<Vendor[]>([]);
+    const [deliveryMap, setDeliveryMap] = useState<Record<string, boolean>>({});
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -21,6 +23,18 @@ export default function CatalogoPage() {
                 ]);
                 setCategories(categoriesData);
                 setVendors(vendorsData);
+
+                // Load extended info for all vendors
+                const deliveryPromises = vendorsData.map(async (vendor) => {
+                    const extended = await getVendorExtendedInfo(vendor.$id);
+                    return { vendorId: vendor.$id, hasDelivery: extended?.hasDelivery || false };
+                });
+                const deliveryResults = await Promise.all(deliveryPromises);
+                const deliveryMapData: Record<string, boolean> = {};
+                deliveryResults.forEach(result => {
+                    deliveryMapData[result.vendorId] = result.hasDelivery;
+                });
+                setDeliveryMap(deliveryMapData);
             } catch (error) {
                 console.error('Error loading data:', error);
             } finally {
@@ -125,11 +139,23 @@ export default function CatalogoPage() {
                             </h2>
                             <span className="text-gray-500 dark:text-gray-400">({vendors.length})</span>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {vendors.map((vendor) => (
-                                <VendorCard key={vendor.$id} vendor={vendor} />
-                            ))}
-                        </div>
+                        {vendors.length > 0 ? (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                {vendors.map((vendor) => (
+                                    <VendorCard
+                                        key={vendor.$id}
+                                        vendor={vendor}
+                                        hasDelivery={deliveryMap[vendor.$id]}
+                                    />
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="text-center py-12">
+                                <p className="text-gray-500 text-lg">
+                                    No hay negocios disponibles en este momento.
+                                </p>
+                            </div>
+                        )}
                     </div>
                 )}
 

@@ -4,9 +4,10 @@ import type { Vendor } from '@/lib/types';
 
 interface VendorCardProps {
     vendor: Vendor;
+    hasDelivery?: boolean;
 }
 
-export default function VendorCard({ vendor }: VendorCardProps) {
+export default function VendorCard({ vendor, hasDelivery }: VendorCardProps) {
     const whatsappUrl = vendor.whatsappNumber
         ? `https://wa.me/${vendor.whatsappNumber.replace(/[^0-9]/g, '')}`
         : null;
@@ -29,12 +30,19 @@ export default function VendorCard({ vendor }: VendorCardProps) {
                     </div>
                 )}
 
-                {/* Status Badge */}
-                {vendor.status === 'approved' && (
-                    <div className="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
-                        ✓ Verificado
-                    </div>
-                )}
+                {/* Status Badges */}
+                <div className="absolute top-4 right-4 flex gap-2">
+                    {vendor.status === 'approved' && (
+                        <div className="bg-green-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                            ✓ Verificado
+                        </div>
+                    )}
+                    {hasDelivery && (
+                        <div className="bg-emerald-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                            🚚 Domicilios
+                        </div>
+                    )}
+                </div>
             </div>
 
             <div className="p-6">
