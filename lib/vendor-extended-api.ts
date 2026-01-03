@@ -27,7 +27,9 @@ export async function getVendorExtendedInfo(vendorId: string): Promise<VendorExt
             COLLECTION_IDS.VENDOR_EXTENDED_INFO,
             [Query.equal('vendorId', vendorId), Query.limit(1)]
         );
-        return response.documents[0] as VendorExtendedInfo || null;
+        return response.documents[0]
+            ? (response.documents[0] as unknown as VendorExtendedInfo)
+            : null;
     } catch (error) {
         console.error('Error fetching vendor extended info:', error);
         return null;
