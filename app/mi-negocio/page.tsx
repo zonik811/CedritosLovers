@@ -442,6 +442,9 @@ export default function MiNegocioPage() {
                             className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black"
                             placeholder="Ej: Calle 123 #45-67"
                         />
+                        <p className="mt-1 text-xs text-gray-500">
+                            Deja este campo vacío si tu negocio es solo a domicilio (Cocina Oculta) 🚚
+                        </p>
                     </div>
 
                     {/* Divider */}

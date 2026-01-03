@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { getSeniorActivities, getSeniorFriendlyVendors } from '@/lib/api';
+import { getSeniorActivities, getSeniorFriendlyVendors, getCategories } from '@/lib/api';
 import { getVendorExtendedInfo } from '@/lib/vendor-extended-api';
-import type { SeniorActivity, Vendor } from '@/lib/types';
+import type { SeniorActivity, Vendor, Category } from '@/lib/types';
 import Link from 'next/link';
 import { Clock, MapPin, Users, Phone, Calendar, Star, List, CalendarDays, Filter } from 'lucide-react';
 import ActivityDetailModal from '@/components/ActivityDetailModal';
@@ -13,6 +13,8 @@ import VendorCard from '@/components/VendorCard';
 export default function AdultoMayorPage() {
     const [activities, setActivities] = useState<SeniorActivity[]>([]);
     const [vendors, setVendors] = useState<Vendor[]>([]);
+    const [categoriesData, setCategoriesData] = useState<Category[]>([]);
+    const [categoryMap, setCategoryMap] = useState<Record<string, string>>({});
     const [loading, setLoading] = useState(true);
     const [selectedActivity, setSelectedActivity] = useState<SeniorActivity | null>(null);
     const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
@@ -27,12 +29,21 @@ export default function AdultoMayorPage() {
 
     async function loadData() {
         try {
-            const [activitiesData, vendorsData] = await Promise.all([
+            const [activitiesData, vendorsData, catsData] = await Promise.all([
                 getSeniorActivities(),
-                getSeniorFriendlyVendors()
+                getSeniorFriendlyVendors(),
+                getCategories()
             ]);
             setActivities(activitiesData.slice(0, 6)); // Primeras 6 actividades
             setVendors(vendorsData);
+            setCategoriesData(catsData);
+
+            // Create category map
+            const catMap: Record<string, string> = {};
+            catsData.forEach(cat => {
+                catMap[cat.$id] = cat.name;
+            });
+            setCategoryMap(catMap);
 
             // Load extended info for badges
             const deliveryPromises = vendorsData.map(async (vendor) => {
@@ -65,14 +76,14 @@ export default function AdultoMayorPage() {
     }
 
     // Extract unique categories from vendors
-    const categories = useMemo(() => {
-        const cats = new Set(vendors.map(v => v.category?.name).filter(Boolean));
+    const availableCategories = useMemo(() => {
+        const cats = new Set(vendors.map(v => categoryMap[v.categoryId]).filter(Boolean));
         return Array.from(cats);
-    }, [vendors]);
+    }, [vendors, categoryMap]);
 
     // Filter vendors
     const filteredVendors = vendors.filter(v =>
-        selectedCategory === 'all' || v.category?.name === selectedCategory
+        selectedCategory === 'all' || categoryMap[v.categoryId] === selectedCategory
     );
 
     if (loading) {
@@ -220,43 +231,56 @@ export default function AdultoMayorPage() {
                     </div>
 
                     {vendors.length > 0 ? (
-                        {/* Filters */ }
-                    {categories.length > 0 && (
-                        <div className="flex flex-wrap gap-2 mb-8 animate-fade-in">
-                            <button
-                                onClick={() => setSelectedCategory('all')}
-                                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${selectedCategory === 'all'
-                                        ? 'bg-emerald-600 text-white'
-                                        : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
-                                    }`}
-                            >
-                                Todos
-                            </button>
-                            {categories.map(cat => (
-                                <button
-                                    key={cat}
-                                    onClick={() => setSelectedCategory(cat)}
-                                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${selectedCategory === cat
+                        <>
+                            {/* Filters */}
+                            {availableCategories.length > 0 && (
+                                <div className="flex flex-wrap gap-2 mb-8 animate-fade-in">
+                                    <button
+                                        onClick={() => setSelectedCategory('all')}
+                                        className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${selectedCategory === 'all'
                                             ? 'bg-emerald-600 text-white'
                                             : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
-                                        }`}
-                                >
-                                    {cat}
-                                </button>
-                            ))}
-                        </div>
-                    )}
+                                            }`}
+                                    >
+                                        Todos
+                                    </button>
+                                    {availableCategories.map(cat => (
+                                        <button
+                                            key={cat}
+                                            onClick={() => setSelectedCategory(cat)}
+                                            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${selectedCategory === cat
+                                                ? 'bg-emerald-600 text-white'
+                                                : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                                                }`}
+                                        >
+                                            {cat}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
 
-                    {filteredVendors.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {filteredVendors.map(vendor => (
-                                <VendorCard
-                                    key={vendor.$id}
-                                    vendor={vendor}
-                                    hasDelivery={deliveryMap[vendor.$id]}
-                                />
-                            ))}
-                        </div>
+                            {filteredVendors.length > 0 ? (
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {filteredVendors.map(vendor => (
+                                        <VendorCard
+                                            key={vendor.$id}
+                                            vendor={vendor}
+                                            hasDelivery={deliveryMap[vendor.$id]}
+                                        />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-12 text-center">
+                                    <Star className="mx-auto mb-4 text-gray-400" size={48} />
+                                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                                        No hay servicios en esta categoría
+                                    </h3>
+                                    <p className="text-gray-600 dark:text-gray-400">
+                                        Intenta con otra categoría para ver más servicios
+                                    </p>
+                                </div>
+                            )}
+                        </>
                     ) : (
                         <div className="bg-white rounded-xl shadow-md p-12 text-center">
                             <Star className="mx-auto mb-4 text-gray-400" size={48} />
