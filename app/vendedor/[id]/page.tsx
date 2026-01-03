@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getVendorById, getVendorReviews } from '@/lib/api';
+import { getVendorExtendedInfo, parseSchedule } from '@/lib/vendor-extended-api';
 import { useAuth } from '@/lib/auth';
-import type { Vendor, Review } from '@/lib/types';
+import type { Vendor, Review, VendorExtendedInfo } from '@/lib/types';
 import RatingStars from '@/components/RatingStars';
 import ReviewModal from '@/components/ReviewModal';
 import {
@@ -16,7 +17,9 @@ import {
     Phone,
     ExternalLink,
     Star,
+    Truck,
 } from 'lucide-react';
+import WeekScheduleDisplay from '@/components/WeekScheduleDisplay';
 
 export default function VendorDetailPage() {
     const params = useParams();
@@ -26,17 +29,20 @@ export default function VendorDetailPage() {
 
     const [vendor, setVendor] = useState<Vendor | null>(null);
     const [reviews, setReviews] = useState<Review[]>([]);
+    const [extendedInfo, setExtendedInfo] = useState<VendorExtendedInfo | null>(null);
     const [loading, setLoading] = useState(true);
     const [showReviewModal, setShowReviewModal] = useState(false);
 
     async function loadVendorData() {
         try {
-            const [vendorData, reviewsData] = await Promise.all([
+            const [vendorData, reviewsData, extendedData] = await Promise.all([
                 getVendorById(vendorId),
                 getVendorReviews(vendorId),
+                getVendorExtendedInfo(vendorId),
             ]);
             setVendor(vendorData);
             setReviews(reviewsData);
+            setExtendedInfo(extendedData);
         } catch (error) {
             console.error('Error loading vendor:', error);
         } finally {
@@ -171,6 +177,52 @@ export default function VendorDetailPage() {
                             {vendor.description}
                         </p>
                     </div>
+
+                    {/* Extended Info Section */}
+                    {extendedInfo && (
+                        <div className="mb-8 p-6 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-gray-800 dark:to-gray-700 rounded-xl border-2 border-emerald-200 dark:border-emerald-700">
+                            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+                                <Truck className="text-emerald-600" size={28} />
+                                Información de Servicio
+                            </h2>
+
+                            <div className="grid md:grid-cols-2 gap-6">
+                                {/* Delivery Info */}
+                                <div className="bg-white dark:bg-gray-800 rounded-lg p-5 shadow-md">
+                                    <h3 className="font-bold text-lg text-gray-900 dark:text-white mb-3">Domicilio</h3>
+                                    {extendedInfo.hasDelivery ? (
+                                        <div className="space-y-2">
+                                            <div className="flex items-center gap-2 text-green-600">
+                                                <Truck size={20} />
+                                                <span className="font-semibold">¡Hacemos domicilios!</span>
+                                            </div>
+                                            {extendedInfo.deliveryFee && (
+                                                <p className="text-gray-700 dark:text-gray-300">
+                                                    <span className="font-medium">Costo:</span> ${extendedInfo.deliveryFee.toLocaleString()} COP
+                                                </p>
+                                            )}
+                                            {extendedInfo.minDeliveryAmount && (
+                                                <p className="text-gray-700 dark:text-gray-300">
+                                                    <span className="font-medium">Pedido mínimo:</span> ${extendedInfo.minDeliveryAmount.toLocaleString()} COP
+                                                </p>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <p className="text-gray-500 dark:text-gray-400">No ofrece servicio a domicilio</p>
+                                    )}
+                                </div>
+
+                                {/* Schedule */}
+                                <div className="bg-white dark:bg-gray-800 rounded-lg p-5 shadow-md">
+                                    <h3 className="font-bold text-lg text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                                        <Clock size={20} className="text-emerald-600" />
+                                        Horarios de Atención
+                                    </h3>
+                                    <WeekScheduleDisplay schedule={parseSchedule(extendedInfo.schedule)} />
+                                </div>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Contact Buttons */}
                     <div className="flex flex-col sm:flex-row gap-4 mb-8">
