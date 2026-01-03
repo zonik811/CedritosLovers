@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
 import { getVendorByUserId, updateVendor, uploadImage, getImageUrl } from '@/lib/api';
-import type { Vendor, ContactType } from '@/lib/types';
-import { Loader2, Store, Save, Upload, X, Image as ImageIcon } from 'lucide-react';
+import { getVendorExtendedInfo, upsertVendorExtendedInfo, getDefaultSchedule, parseSchedule } from '@/lib/vendor-extended-api';
+import type { Vendor, ContactType, VendorSchedule, VendorExtendedInfo } from '@/lib/types';
+import { Loader2, Store, Save, Upload, X, Image as ImageIcon, Truck } from 'lucide-react';
+import VendorScheduleEditor from '@/components/VendorScheduleEditor';
 import Link from 'next/link';
 
 export default function MiNegocioPage() {
@@ -30,6 +32,13 @@ export default function MiNegocioPage() {
     const [coverFile, setCoverFile] = useState<File | null>(null);
     const [logoPreview, setLogoPreview] = useState<string>('');
     const [coverPreview, setCoverPreview] = useState<string>('');
+
+    // Extended Info State
+    const [extendedInfo, setExtendedInfo] = useState<VendorExtendedInfo | null>(null);
+    const [hasDelivery, setHasDelivery] = useState(false);
+    const [deliveryFee, setDeliveryFee] = useState<number | ''>('');
+    const [minDeliveryAmount, setMinDeliveryAmount] = useState<number | ''>('');
+    const [schedule, setSchedule] = useState<VendorSchedule>(getDefaultSchedule());
 
     useEffect(() => {
         if (!authLoading && !user) {
@@ -75,6 +84,16 @@ export default function MiNegocioPage() {
 
                     if (vendorData.logo) setLogoPreview(vendorData.logo);
                     if (vendorData.coverImage) setCoverPreview(vendorData.coverImage);
+
+                    // Load extended info
+                    const extended = await getVendorExtendedInfo(vendorData.$id);
+                    if (extended) {
+                        setExtendedInfo(extended);
+                        setHasDelivery(extended.hasDelivery);
+                        setDeliveryFee(extended.deliveryFee || '');
+                        setMinDeliveryAmount(extended.minDeliveryAmount || '');
+                        setSchedule(parseSchedule(extended.schedule));
+                    }
 
                 } catch (error) {
                     console.error('Error loading vendor data:', error);
@@ -159,6 +178,14 @@ export default function MiNegocioPage() {
                 ...formData,
                 logo: logoUrl,
                 coverImage: coverUrl,
+            });
+
+            // Update extended info
+            await upsertVendorExtendedInfo(vendor.$id, {
+                hasDelivery,
+                deliveryFee: deliveryFee === '' ? undefined : Number(deliveryFee),
+                minDeliveryAmount: minDeliveryAmount === '' ? undefined : Number(minDeliveryAmount),
+                schedule: JSON.stringify(schedule),
             });
 
             alert('✅ Negocio actualizado exitosamente');
@@ -417,19 +444,66 @@ export default function MiNegocioPage() {
                         />
                     </div>
 
-                    {/* Hours */}
+                    {/* Divider */}
+                    <div className="border-t border-gray-200 pt-6">
+                        <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                            <Truck className="text-emerald-600" size={24} />
+                            Información de Servicio
+                        </h2>
+                    </div>
+
+                    {/* Delivery Toggle */}
                     <div>
-                        <label htmlFor="hours" className="block text-sm font-semibold text-gray-900 mb-2">
-                            Horario de Atención
+                        <label className="flex items-center gap-3 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={hasDelivery}
+                                onChange={(e) => setHasDelivery(e.target.checked)}
+                                className="w-5 h-5 text-emerald-600 border-gray-300 rounded focus:ring-emerald-500"
+                            />
+                            <span className="font-semibold text-gray-900">¿Ofrece servicio a domicilio?</span>
                         </label>
-                        <input
-                            type="text"
-                            id="hours"
-                            name="hours"
-                            value={formData.hours}
-                            onChange={handleChange}
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black"
-                            placeholder="Ej: Lun-Vie 9:00-18:00"
+                    </div>
+
+                    {/* Delivery Details */}
+                    {hasDelivery && (
+                        <div className="grid md:grid-cols-2 gap-4 pl-8 border-l-4 border-emerald-200">
+                            <div>
+                                <label htmlFor="deliveryFee" className="block text-sm font-semibold text-gray-900 mb-2">
+                                    Costo de Domicilio (COP)
+                                </label>
+                                <input
+                                    type="number"
+                                    id="deliveryFee"
+                                    value={deliveryFee}
+                                    onChange={(e) => setDeliveryFee(e.target.value === '' ? '' : Number(e.target.value))}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black"
+                                    placeholder="5000"
+                                    min="0"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="minDeliveryAmount" className="block text-sm font-semibold text-gray-900 mb-2">
+                                    Pedido Mínimo (COP)
+                                </label>
+                                <input
+                                    type="number"
+                                    id="minDeliveryAmount"
+                                    value={minDeliveryAmount}
+                                    onChange={(e) => setMinDeliveryAmount(e.target.value === '' ? '' : Number(e.target.value))}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black"
+                                    placeholder="20000"
+                                    min="0"
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Schedule Editor */}
+                    <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
+                        <VendorScheduleEditor
+                            schedule={schedule}
+                            onChange={setSchedule}
                         />
                     </div>
 
