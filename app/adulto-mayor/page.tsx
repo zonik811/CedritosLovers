@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { getSeniorActivities, getSeniorFriendlyVendors } from '@/lib/api';
+import { getVendorExtendedInfo } from '@/lib/vendor-extended-api';
 import type { SeniorActivity, Vendor } from '@/lib/types';
 import Link from 'next/link';
-import { Clock, MapPin, Users, Phone, Calendar, Star, List, CalendarDays } from 'lucide-react';
+import { Clock, MapPin, Users, Phone, Calendar, Star, List, CalendarDays, Filter } from 'lucide-react';
 import ActivityDetailModal from '@/components/ActivityDetailModal';
 import CalendarView from '@/components/CalendarView';
+import VendorCard from '@/components/VendorCard';
 
 export default function AdultoMayorPage() {
     const [activities, setActivities] = useState<SeniorActivity[]>([]);
@@ -14,6 +16,10 @@ export default function AdultoMayorPage() {
     const [loading, setLoading] = useState(true);
     const [selectedActivity, setSelectedActivity] = useState<SeniorActivity | null>(null);
     const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
+
+    // New State for Filters & Extended Info
+    const [deliveryMap, setDeliveryMap] = useState<Record<string, boolean>>({});
+    const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
     useEffect(() => {
         loadData();
@@ -27,6 +33,18 @@ export default function AdultoMayorPage() {
             ]);
             setActivities(activitiesData.slice(0, 6)); // Primeras 6 actividades
             setVendors(vendorsData);
+
+            // Load extended info for badges
+            const deliveryPromises = vendorsData.map(async (vendor) => {
+                const extended = await getVendorExtendedInfo(vendor.$id);
+                return { vendorId: vendor.$id, hasDelivery: extended?.hasDelivery || false };
+            });
+            const deliveryResults = await Promise.all(deliveryPromises);
+            const deliveryMapData: Record<string, boolean> = {};
+            deliveryResults.forEach(result => {
+                deliveryMapData[result.vendorId] = result.hasDelivery;
+            });
+            setDeliveryMap(deliveryMapData);
         } catch (error) {
             console.error('Error loading data:', error);
         } finally {
@@ -45,6 +63,17 @@ export default function AdultoMayorPage() {
             minute: '2-digit'
         }).format(date);
     }
+
+    // Extract unique categories from vendors
+    const categories = useMemo(() => {
+        const cats = new Set(vendors.map(v => v.category?.name).filter(Boolean));
+        return Array.from(cats);
+    }, [vendors]);
+
+    // Filter vendors
+    const filteredVendors = vendors.filter(v =>
+        selectedCategory === 'all' || v.category?.name === selectedCategory
+    );
 
     if (loading) {
         return (
@@ -191,65 +220,41 @@ export default function AdultoMayorPage() {
                     </div>
 
                     {vendors.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {vendors.map(vendor => (
-                                <Link
-                                    key={vendor.$id}
-                                    href={`/vendor/${vendor.$id}`}
-                                    className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                        {/* Filters */ }
+                    {categories.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mb-8 animate-fade-in">
+                            <button
+                                onClick={() => setSelectedCategory('all')}
+                                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${selectedCategory === 'all'
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                                    }`}
+                            >
+                                Todos
+                            </button>
+                            {categories.map(cat => (
+                                <button
+                                    key={cat}
+                                    onClick={() => setSelectedCategory(cat)}
+                                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${selectedCategory === cat
+                                            ? 'bg-emerald-600 text-white'
+                                            : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                                        }`}
                                 >
-                                    {vendor.coverImage && (
-                                        <div className="h-40 overflow-hidden">
-                                            <img
-                                                src={vendor.coverImage}
-                                                alt={vendor.name}
-                                                className="w-full h-full object-cover"
-                                            />
-                                        </div>
-                                    )}
-                                    <div className="p-6">
-                                        <div className="flex items-start justify-between mb-3">
-                                            {vendor.logo ? (
-                                                <img
-                                                    src={vendor.logo}
-                                                    alt={vendor.name}
-                                                    className="w-16 h-16 rounded-lg object-cover border-2 border-gray-200"
-                                                />
-                                            ) : (
-                                                <div className="w-16 h-16 rounded-lg bg-emerald-100 flex items-center justify-center">
-                                                    <span className="text-2xl font-bold text-emerald-600">
-                                                        {vendor.name[0]}
-                                                    </span>
-                                                </div>
-                                            )}
-                                            <div className="flex items-center bg-emerald-50 px-3 py-1 rounded-full">
-                                                <Star className="text-emerald-600 mr-1" size={16} fill="currentColor" />
-                                                <span className="font-semibold text-emerald-700">{vendor.averageRating.toFixed(1)}</span>
-                                            </div>
-                                        </div>
-                                        <h3 className="text-xl font-bold text-gray-900 mb-2">
-                                            {vendor.name}
-                                        </h3>
-                                        <p className="text-gray-600 text-sm line-clamp-2 mb-3">
-                                            {vendor.description}
-                                        </p>
-                                        {vendor.address && (
-                                            <div className="flex items-center text-sm text-gray-500 mb-2">
-                                                <MapPin className="mr-2 flex-shrink-0" size={14} />
-                                                <span className="truncate">{vendor.address}</span>
-                                            </div>
-                                        )}
-                                        {vendor.contactType === 'whatsapp' && vendor.whatsappNumber && (
-                                            <div className="flex items-center text-sm text-gray-500">
-                                                <Phone className="mr-2 flex-shrink-0" size={14} />
-                                                <span className="truncate">{vendor.whatsappNumber}</span>
-                                            </div>
-                                        )}
-                                        <div className="mt-4 text-emerald-600 font-medium text-sm">
-                                            Ver más detalles →
-                                        </div>
-                                    </div>
-                                </Link>
+                                    {cat}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+
+                    {filteredVendors.length > 0 ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {filteredVendors.map(vendor => (
+                                <VendorCard
+                                    key={vendor.$id}
+                                    vendor={vendor}
+                                    hasDelivery={deliveryMap[vendor.$id]}
+                                />
                             ))}
                         </div>
                     ) : (
