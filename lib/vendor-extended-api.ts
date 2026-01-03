@@ -60,7 +60,7 @@ export async function upsertVendorExtendedInfo(
             COLLECTION_IDS.VENDOR_EXTENDED_INFO,
             existing.$id,
             payload
-        ) as VendorExtendedInfo;
+        ) as unknown as VendorExtendedInfo;
     } else {
         // Create
         return await databases.createDocument(
@@ -68,7 +68,7 @@ export async function upsertVendorExtendedInfo(
             COLLECTION_IDS.VENDOR_EXTENDED_INFO,
             ID.unique(),
             payload
-        ) as VendorExtendedInfo;
+        ) as unknown as VendorExtendedInfo;
     }
 }
 
