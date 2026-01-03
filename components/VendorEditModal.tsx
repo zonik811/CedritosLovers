@@ -1,9 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Save, Loader2, Upload, Image as ImageIcon } from 'lucide-react';
-import type { Vendor, Category, Subcategory } from '@/lib/types';
+import { X, Save, Loader2, Upload, Image as ImageIcon, Truck } from 'lucide-react';
+import type { Vendor, Category, Subcategory, VendorSchedule, VendorExtendedInfo } from '@/lib/types';
 import { getCategories, getSubcategoriesByCategory, uploadImage, getImageUrl } from '@/lib/api';
+import { getVendorExtendedInfo, upsertVendorExtendedInfo, getDefaultSchedule, parseSchedule } from '@/lib/vendor-extended-api';
+import VendorScheduleEditor from './VendorScheduleEditor';
 
 interface VendorEditModalProps {
     vendor: Vendor;
@@ -34,8 +36,15 @@ export default function VendorEditModal({ vendor, onClose, onSave }: VendorEditM
     const [logoPreview, setLogoPreview] = useState<string>(vendor.logo || '');
     const [coverPreview, setCoverPreview] = useState<string>(vendor.coverImage || '');
 
+    // Extended Info State
+    const [hasDelivery, setHasDelivery] = useState(false);
+    const [deliveryFee, setDeliveryFee] = useState<number | ''>('');
+    const [minDeliveryAmount, setMinDeliveryAmount] = useState<number | ''>('');
+    const [schedule, setSchedule] = useState<VendorSchedule>(getDefaultSchedule());
+
     useEffect(() => {
         loadCategories();
+        loadExtendedInfo();
     }, []);
 
     useEffect(() => {
@@ -59,6 +68,20 @@ export default function VendorEditModal({ vendor, onClose, onSave }: VendorEditM
             setSubcategories(subs);
         } catch (error) {
             console.error('Error loading subcategories:', error);
+        }
+    }
+
+    async function loadExtendedInfo() {
+        try {
+            const extended = await getVendorExtendedInfo(vendor.$id);
+            if (extended) {
+                setHasDelivery(extended.hasDelivery);
+                setDeliveryFee(extended.deliveryFee || '');
+                setMinDeliveryAmount(extended.minDeliveryAmount || '');
+                setSchedule(parseSchedule(extended.schedule));
+            }
+        } catch (error) {
+            console.error('Error loading extended info:', error);
         }
     }
 
@@ -132,6 +155,14 @@ export default function VendorEditModal({ vendor, onClose, onSave }: VendorEditM
                 ...formData,
                 logo: logoUrl,
                 coverImage: coverUrl,
+            });
+
+            // Save extended info
+            await upsertVendorExtendedInfo(vendor.$id, {
+                hasDelivery,
+                deliveryFee: deliveryFee === '' ? undefined : Number(deliveryFee),
+                minDeliveryAmount: minDeliveryAmount === '' ? undefined : Number(minDeliveryAmount),
+                schedule: JSON.stringify(schedule),
             });
 
             onClose();
@@ -420,6 +451,69 @@ export default function VendorEditModal({ vendor, onClose, onSave }: VendorEditM
                             />
                             <span className="ml-3 text-gray-900 font-semibold">Vendedor activo</span>
                         </label>
+                    </div>
+
+                    {/* Extended Info Section */}
+                    <div className="border-t border-gray-200 pt-6">
+                        <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                            <Truck className="text-emerald-600" size={24} />
+                            Información de Servicio
+                        </h3>
+
+                        {/* Delivery Toggle */}
+                        <div className="mb-4">
+                            <label className="flex items-center gap-3 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={hasDelivery}
+                                    onChange={(e) => setHasDelivery(e.target.checked)}
+                                    className="w-5 h-5 text-emerald-600 border-gray-300 rounded focus:ring-emerald-500"
+                                />
+                                <span className="font-semibold text-gray-900">¿Ofrece servicio a domicilio?</span>
+                            </label>
+                        </div>
+
+                        {/*  Delivery Details */}
+                        {hasDelivery && (
+                            <div className="grid md:grid-cols-2 gap-4 mb-4 pl-8 border-l-4 border-emerald-200">
+                                <div>
+                                    <label htmlFor="deliveryFee" className="block text-sm font-semibold text-gray-900 mb-2">
+                                        Costo de Domicilio (COP)
+                                    </label>
+                                    <input
+                                        type="number"
+                                        id="deliveryFee"
+                                        value={deliveryFee}
+                                        onChange={(e) => setDeliveryFee(e.target.value === '' ? '' : Number(e.target.value))}
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 text-black"
+                                        placeholder="5000"
+                                        min="0"
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="minDeliveryAmount" className="block text-sm font-semibold text-gray-900 mb-2">
+                                        Pedido Mínimo (COP)
+                                    </label>
+                                    <input
+                                        type="number"
+                                        id="minDeliveryAmount"
+                                        value={minDeliveryAmount}
+                                        onChange={(e) => setMinDeliveryAmount(e.target.value === '' ? '' : Number(e.target.value))}
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 text-black"
+                                        placeholder="20000"
+                                        min="0"
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Schedule Editor */}
+                        <div className="bg-gray-50 p-4 rounded-lg">
+                            <VendorScheduleEditor
+                                schedule={schedule}
+                                onChange={setSchedule}
+                            />
+                        </div>
                     </div>
 
                     {/* Actions */}
