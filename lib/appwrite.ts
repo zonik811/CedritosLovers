@@ -27,6 +27,7 @@ export const COLLECTION_IDS = {
     VENDOR_REQUESTS: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_VENDOR_REQUESTS || 'vendor_requests',
     SENIOR_ACTIVITIES: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_SENIOR_ACTIVITIES || 'senior_activities',
     VENDOR_EXTENDED_INFO: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_VENDOR_EXTENDED_INFO || 'vendor_extended_info',
+    FAVORITES: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_FAVORITES || 'favorites',
 };
 
 export const BUCKET_ID = process.env.NEXT_PUBLIC_APPWRITE_BUCKET_IMAGES || 'vendor-images';

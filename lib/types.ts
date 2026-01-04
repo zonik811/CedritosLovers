@@ -175,3 +175,10 @@ export interface VendorExtendedInfo {
     $createdAt: string;
     $updatedAt: string;
 }
+
+export interface Favorite {
+    $id: string;
+    userId: string;
+    vendorId: string;
+    $createdAt: string;
+}

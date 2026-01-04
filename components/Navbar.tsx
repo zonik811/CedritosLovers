@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
 import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
-import { Menu, X, ChevronDown, ChevronRight, Moon, Sun } from 'lucide-react';
+import { Menu, X, ChevronDown, ChevronRight, Moon, Sun, Heart } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { getCategories, getSubcategoriesByCategory } from '@/lib/api';
 import type { Category, Subcategory } from '@/lib/types';
@@ -249,6 +249,16 @@ export default function Navbar() {
                                             Mi Negocio
                                         </Link>
                                     )}
+                                    <Link
+                                        href="/favoritos"
+                                        className={`flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${pathname === '/favoritos'
+                                                ? 'text-red-500 bg-red-50'
+                                                : 'text-gray-700 hover:text-red-500'
+                                            }`}
+                                    >
+                                        <Heart size={16} className={pathname === '/favoritos' ? 'fill-red-500' : ''} />
+                                        Favoritos
+                                    </Link>
                                     <span className="text-sm text-gray-700 dark:text-gray-300">
                                         Hola, <span className="font-semibold">{user.name}</span>
                                     </span>
@@ -450,6 +460,14 @@ export default function Navbar() {
                                             Mi Negocio
                                         </Link>
                                     )}
+                                    <Link
+                                        href="/favoritos"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="flex items-center gap-2 w-full px-4 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors font-medium"
+                                    >
+                                        <Heart size={16} />
+                                        Mis Favoritos
+                                    </Link>
                                     <button
                                         onClick={() => {
                                             logout();

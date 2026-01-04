@@ -1,19 +1,56 @@
+'use client';
+
+import { useState } from 'react';
 import Link from 'next/link';
-import { Star, MapPin, Phone, ExternalLink } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Star, MapPin, Phone, ExternalLink, Heart } from 'lucide-react';
 import type { Vendor } from '@/lib/types';
+import { useAuth } from '@/lib/auth';
+import { toggleFavorite } from '@/lib/favorites-api';
 
 interface VendorCardProps {
     vendor: Vendor;
     hasDelivery?: boolean;
+    isFavorite?: boolean;
+    onFavoriteChange?: (vendorId: string, newState: boolean) => void;
 }
 
-export default function VendorCard({ vendor, hasDelivery }: VendorCardProps) {
+export default function VendorCard({ vendor, hasDelivery, isFavorite = false, onFavoriteChange }: VendorCardProps) {
+    const router = useRouter();
+    const { user } = useAuth();
+    const [favorited, setFavorited] = useState(isFavorite);
+    const [loading, setLoading] = useState(false);
+
     const whatsappUrl = vendor.whatsappNumber
         ? `https://wa.me/${vendor.whatsappNumber.replace(/[^0-9]/g, '')}`
         : null;
 
+    const handleFavoriteClick = async (e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (!user) {
+            // Redirect to login if not authenticated
+            router.push('/login?redirect=' + encodeURIComponent(window.location.pathname));
+            return;
+        }
+
+        if (loading) return;
+
+        setLoading(true);
+        try {
+            const newState = await toggleFavorite(user.$id, vendor.$id);
+            setFavorited(newState);
+            onFavoriteChange?.(vendor.$id, newState);
+        } catch (error) {
+            console.error('Error toggling favorite:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
-        <div className="bg-white rounded-xl shadow-lg hover:shadow-2xl transition-all overflow-hidden group">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-2xl transition-all overflow-hidden group relative">
             {/* Cover Image or Placeholder */}
             <div className="h-48 bg-gradient-to-br from-emerald-400 to-teal-500 relative overflow-hidden">
                 {vendor.coverImage ? (
@@ -43,12 +80,28 @@ export default function VendorCard({ vendor, hasDelivery }: VendorCardProps) {
                         </div>
                     )}
                 </div>
+
+                {/* Favorite Heart Button */}
+                <button
+                    onClick={handleFavoriteClick}
+                    disabled={loading}
+                    className={`absolute top-4 left-4 p-2 rounded-full transition-all ${favorited
+                            ? 'bg-red-500 text-white'
+                            : 'bg-white/80 text-gray-600 hover:bg-white hover:text-red-500'
+                        } ${loading ? 'opacity-50 cursor-wait' : 'hover:scale-110'}`}
+                    title={favorited ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+                >
+                    <Heart
+                        size={20}
+                        className={favorited ? 'fill-white' : ''}
+                    />
+                </button>
             </div>
 
             <div className="p-6">
                 {/* Logo */}
                 {vendor.logo && (
-                    <div className="w-16 h-16 rounded-full border-4 border-white shadow-lg -mt-12 mb-4 overflow-hidden bg-white">
+                    <div className="w-16 h-16 rounded-full border-4 border-white dark:border-gray-700 shadow-lg -mt-12 mb-4 overflow-hidden bg-white">
                         <img
                             src={vendor.logo}
                             alt={`${vendor.name} logo`}
@@ -58,7 +111,7 @@ export default function VendorCard({ vendor, hasDelivery }: VendorCardProps) {
                 )}
 
                 {/* Vendor Name */}
-                <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-emerald-600 transition-colors">
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2 group-hover:text-emerald-600 transition-colors">
                     {vendor.name}
                 </h3>
 
@@ -72,24 +125,24 @@ export default function VendorCard({ vendor, hasDelivery }: VendorCardProps) {
                                 className={
                                     i < Math.floor(vendor.averageRating)
                                         ? 'text-yellow-400 fill-yellow-400'
-                                        : 'text-gray-300'
+                                        : 'text-gray-300 dark:text-gray-600'
                                 }
                             />
                         ))}
                     </div>
-                    <span className="ml-2 text-sm text-gray-600">
+                    <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">
                         {vendor.averageRating.toFixed(1)} ({vendor.totalReviews} reviews)
                     </span>
                 </div>
 
                 {/* Description */}
-                <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+                <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2">
                     {vendor.description}
                 </p>
 
                 {/* Address */}
                 {vendor.address && (
-                    <div className="flex items-center text-sm text-gray-500 mb-2">
+                    <div className="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-2">
                         <MapPin size={14} className="mr-1 flex-shrink-0" />
                         <span className="truncate">{vendor.address}</span>
                     </div>
@@ -97,7 +150,7 @@ export default function VendorCard({ vendor, hasDelivery }: VendorCardProps) {
 
                 {/* Hours */}
                 {vendor.hours && (
-                    <div className="flex items-center text-sm text-gray-500 mb-4">
+                    <div className="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-4">
                         <span className="mr-1">🕐</span>
                         <span>{vendor.hours}</span>
                     </div>
@@ -134,7 +187,7 @@ export default function VendorCard({ vendor, hasDelivery }: VendorCardProps) {
                     {/* View Details */}
                     <Link
                         href={`/vendedor/${vendor.$id}`}
-                        className="flex-1 flex items-center justify-center px-4 py-2 border-2 border-emerald-600 text-emerald-600 rounded-lg hover:bg-emerald-50 transition-colors font-medium text-sm"
+                        className="flex-1 flex items-center justify-center px-4 py-2 border-2 border-emerald-600 text-emerald-600 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors font-medium text-sm"
                     >
                         Ver más
                     </Link>
