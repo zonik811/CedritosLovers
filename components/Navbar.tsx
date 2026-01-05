@@ -250,10 +250,19 @@ export default function Navbar() {
                                         </Link>
                                     )}
                                     <Link
+                                        href="/arriendos"
+                                        className={`px-4 py-2 font-medium transition-colors ${pathname === '/arriendos'
+                                            ? 'text-blue-600'
+                                            : 'text-gray-700 hover:text-blue-600'
+                                            }`}
+                                    >
+                                        🏠 Arriendos
+                                    </Link>
+                                    <Link
                                         href="/favoritos"
                                         className={`flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${pathname === '/favoritos'
-                                                ? 'text-red-500 bg-red-50'
-                                                : 'text-gray-700 hover:text-red-500'
+                                            ? 'text-red-500 bg-red-50'
+                                            : 'text-gray-700 hover:text-red-500'
                                             }`}
                                     >
                                         <Heart size={16} className={pathname === '/favoritos' ? 'fill-red-500' : ''} />
@@ -460,6 +469,13 @@ export default function Navbar() {
                                             Mi Negocio
                                         </Link>
                                     )}
+                                    <Link
+                                        href="/arriendos"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="flex items-center gap-2 w-full px-4 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors font-medium"
+                                    >
+                                        🏠 Arriendos
+                                    </Link>
                                     <Link
                                         href="/favoritos"
                                         onClick={() => setMobileMenuOpen(false)}

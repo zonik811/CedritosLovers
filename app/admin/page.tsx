@@ -5,16 +5,17 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
 import { Query, ID } from 'appwrite';
-import type { VendorRequest, VendorStatus, News, Event, Vendor, SeniorActivity, Advertisement } from '@/lib/types';
+import type { VendorRequest, VendorStatus, News, Event, Vendor, SeniorActivity, Advertisement, Rental } from '@/lib/types';
 import { getAllVendors, deleteVendor, toggleVendorStatus, getAllSeniorActivities, deleteSeniorActivity, updateVendor, createSeniorActivity, updateSeniorActivity } from '@/lib/api';
 import { getPendingAdvertisements, approveAdvertisement, rejectAdvertisement, getAllAdvertisements } from '@/lib/advertisements-api';
-import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar, Users, Megaphone } from 'lucide-react';
+import { getPendingRentals, approveRental, rejectRental } from '@/lib/rentals-api';
+import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar, Users, Megaphone, Home } from 'lucide-react';
 import NewsFormModal from '@/components/NewsFormModal';
 import EventFormModal from '@/components/EventFormModal';
 import VendorEditModal from '@/components/VendorEditModal';
 import SeniorActivityFormModal from '@/components/SeniorActivityFormModal';
 
-type TabType = 'requests' | 'vendors' | 'news' | 'events' | 'senior' | 'ads';
+type TabType = 'requests' | 'vendors' | 'news' | 'events' | 'senior' | 'ads' | 'rentals';
 type SeniorSubTab = 'activities' | 'services';
 
 export default function AdminDashboard() {
@@ -41,6 +42,9 @@ export default function AdminDashboard() {
 
     // Advertisement state
     const [pendingAds, setPendingAds] = useState<Advertisement[]>([]);
+
+    // Rentals state
+    const [pendingRentals, setPendingRentals] = useState<Rental[]>([]);
 
     useEffect(() => {
         if (!authLoading && !user) {
@@ -426,6 +430,41 @@ export default function AdminDashboard() {
         }
     }
 
+    // Rental functions
+    async function loadRentals() {
+        const rentals = await getPendingRentals();
+        setPendingRentals(rentals);
+    }
+
+    async function handleApproveRental(rentalId: string) {
+        if (!user) return;
+        setProcessingId(rentalId);
+        try {
+            await approveRental(rentalId, user.$id);
+            await loadRentals();
+        } catch (error) {
+            console.error('Error approving rental:', error);
+            alert('Error al aprobar el arriendo');
+        } finally {
+            setProcessingId(null);
+        }
+    }
+
+    async function handleRejectRental(rentalId: string) {
+        if (!user) return;
+        if (!confirm('¿Estás seguro de rechazar este arriendo?')) return;
+        setProcessingId(rentalId);
+        try {
+            await rejectRental(rentalId, user.$id);
+            await loadRentals();
+        } catch (error) {
+            console.error('Error rejecting rental:', error);
+            alert('Error al rechazar el arriendo');
+        } finally {
+            setProcessingId(null);
+        }
+    }
+
     if (authLoading || loading || !userRole) {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -550,6 +589,26 @@ export default function AdminDashboard() {
                                     {pendingAds.length > 0 && (
                                         <span className="bg-amber-500 text-white text-xs px-2 py-1 rounded-full">
                                             {pendingAds.length}
+                                        </span>
+                                    )}
+                                </div>
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setActiveTab('rentals');
+                                    loadRentals();
+                                }}
+                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'rentals'
+                                    ? 'border-blue-600 text-blue-600'
+                                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <Home size={20} />
+                                    Arriendos
+                                    {pendingRentals.length > 0 && (
+                                        <span className="bg-blue-500 text-white text-xs px-2 py-1 rounded-full">
+                                            {pendingRentals.length}
                                         </span>
                                     )}
                                 </div>
@@ -1096,6 +1155,92 @@ export default function AdminDashboard() {
                                                     Rechazar
                                                 </button>
                                             </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Rentals Tab */}
+            {activeTab === 'rentals' && (
+                <div className="space-y-4">
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-2xl font-bold text-gray-900">
+                            Solicitudes de Arriendos
+                        </h2>
+                    </div>
+
+                    {pendingRentals.length === 0 ? (
+                        <div className="bg-white rounded-lg p-12 text-center shadow-lg">
+                            <CheckCircle className="text-green-500 mx-auto mb-4" size={64} />
+                            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                                No hay solicitudes pendientes
+                            </h3>
+                            <p className="text-gray-600">Todas las solicitudes han sido procesadas</p>
+                        </div>
+                    ) : (
+                        <div className="grid md:grid-cols-2 gap-4">
+                            {pendingRentals.map((rental) => (
+                                <div key={rental.$id} className="bg-white rounded-lg shadow-lg overflow-hidden">
+                                    {/* Image */}
+                                    <div className="h-40 bg-gray-200">
+                                        {rental.images && rental.images.length > 0 ? (
+                                            <img
+                                                src={rental.images[0]}
+                                                alt={rental.title}
+                                                className="w-full h-full object-cover"
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center text-gray-400">
+                                                <Home size={48} />
+                                            </div>
+                                        )}
+                                    </div>
+                                    {/* Details */}
+                                    <div className="p-5">
+                                        <div className="flex justify-between items-start mb-3">
+                                            <div>
+                                                <h3 className="text-lg font-bold text-gray-900">{rental.title}</h3>
+                                                <p className="text-blue-600 font-medium">{rental.userName}</p>
+                                            </div>
+                                            <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">
+                                                {rental.propertyType === 'house' ? '🏠 Casa' :
+                                                    rental.propertyType === 'apartment' ? '🏢 Apto' :
+                                                        rental.propertyType === 'parking' ? '🅿️ Parq.' : '📦 Bodega'}
+                                            </span>
+                                        </div>
+
+                                        <p className="text-gray-600 text-sm line-clamp-2 mb-3">{rental.description}</p>
+
+                                        <div className="flex gap-3 text-sm text-gray-500 mb-4">
+                                            <span><strong>Arriendo:</strong> ${rental.price.toLocaleString()}/mes</span>
+                                            <span><strong>Publicación:</strong> ${rental.publicationPrice.toLocaleString()}</span>
+                                        </div>
+
+                                        <div className="flex gap-2">
+                                            <button
+                                                onClick={() => handleApproveRental(rental.$id)}
+                                                disabled={processingId === rental.$id}
+                                                className="flex-1 px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1 disabled:opacity-50 text-sm"
+                                            >
+                                                {processingId === rental.$id ? (
+                                                    <Loader2 className="animate-spin" size={16} />
+                                                ) : (
+                                                    <CheckCircle size={16} />
+                                                )}
+                                                Aprobar
+                                            </button>
+                                            <button
+                                                onClick={() => handleRejectRental(rental.$id)}
+                                                disabled={processingId === rental.$id}
+                                                className="flex-1 px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center justify-center gap-1 disabled:opacity-50 text-sm"
+                                            >
+                                                <XCircle size={16} />
+                                                Rechazar
+                                            </button>
                                         </div>
                                     </div>
                                 </div>

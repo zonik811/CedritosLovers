@@ -210,3 +210,38 @@ export const AD_PLANS = {
     standard: { name: 'Estándar', days: 15, price: 25000 },
     premium: { name: 'Premium', days: 30, price: 40000 },
 } as const;
+
+// Rentals
+export type RentalPropertyType = 'house' | 'apartment' | 'parking' | 'storage';
+export type RentalStatus = 'pending' | 'approved' | 'rejected' | 'expired';
+
+export const RENTAL_PROPERTY_TYPES = {
+    house: { name: 'Casa', icon: '🏠' },
+    apartment: { name: 'Apartamento', icon: '🏢' },
+    parking: { name: 'Parqueadero', icon: '🅿️' },
+    storage: { name: 'Bodega', icon: '📦' },
+} as const;
+
+export interface Rental {
+    $id: string;
+    userId: string;
+    userName: string;
+    userPhone: string;
+    propertyType: RentalPropertyType;
+    title: string;
+    description: string;
+    price: number;
+    address?: string;
+    images: string[];
+    externalUrl?: string;
+    planType: AdPlanType;
+    planDays: number;
+    publicationPrice: number;
+    status: RentalStatus;
+    startDate?: string;
+    endDate?: string;
+    requestedAt: string;
+    approvedBy?: string;
+    $createdAt: string;
+    $updatedAt: string;
+}
