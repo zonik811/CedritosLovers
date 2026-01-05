@@ -306,10 +306,10 @@ export default function MiNegocioPage() {
                                     )}
                                     {/* Status Badge */}
                                     <div className={`absolute top-2 right-2 px-2 py-1 rounded-full text-xs font-semibold ${vendor.status === 'approved'
-                                            ? 'bg-green-500 text-white'
-                                            : vendor.status === 'pending'
-                                                ? 'bg-yellow-500 text-white'
-                                                : 'bg-red-500 text-white'
+                                        ? 'bg-green-500 text-white'
+                                        : vendor.status === 'pending'
+                                            ? 'bg-yellow-500 text-white'
+                                            : 'bg-red-500 text-white'
                                         }`}>
                                         {vendor.status === 'approved' ? '✓ Activo' :
                                             vendor.status === 'pending' ? '⏳ Pendiente' : '✗ Rechazado'}
@@ -672,6 +672,27 @@ export default function MiNegocioPage() {
                         )}
                     </button>
                 </form>
+
+                {/* Add Another Business Section */}
+                <div className="mt-8 bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20 rounded-xl p-6 border border-emerald-200 dark:border-emerald-800">
+                    <div className="flex items-center justify-between flex-wrap gap-4">
+                        <div>
+                            <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                                ¿Tienes otro negocio?
+                            </h3>
+                            <p className="text-gray-600 dark:text-gray-400 text-sm">
+                                Puedes registrar múltiples negocios con una sola cuenta
+                            </p>
+                        </div>
+                        <Link
+                            href="/solicitar-tienda"
+                            className="inline-flex items-center gap-2 px-5 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-semibold shadow-md"
+                        >
+                            <Plus size={20} />
+                            Registrar Otro Negocio
+                        </Link>
+                    </div>
+                </div>
             </div>
         </div>
     );
