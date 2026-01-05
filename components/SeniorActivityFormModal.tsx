@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { X, Calendar, MapPin, User, Phone, Image as ImageIcon, Loader2 } from 'lucide-react';
 import type { SeniorActivity } from '@/lib/types';
 import { storage, BUCKET_ID } from '@/lib/appwrite';
+import { getImageUrl } from '@/lib/api';
 import { ID } from 'appwrite';
 
 interface SeniorActivityFormModalProps {
@@ -75,7 +76,7 @@ export default function SeniorActivityFormModal({ activity, onClose, onSave }: S
                     ID.unique(),
                     imageFile
                 );
-                imageUrl = `https://cloud.appwrite.io/v1/storage/buckets/${BUCKET_ID}/files/${uploadedFile.$id}/view?project=${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}`;
+                imageUrl = getImageUrl(uploadedFile.$id);
                 setUploading(false);
             }
 
