@@ -58,8 +58,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                             userId: authUser.$id,
                             displayName: authUser.name || authUser.email.split('@')[0],
                             role: 'client',
-                            createdAt: new Date().toISOString(),
-                            updatedAt: new Date().toISOString(),
                         }
                     );
                     console.log('✅ User profile created automatically');
@@ -99,8 +97,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                         userId: newUser.$id,
                         displayName: name,
                         role: 'client',
-                        createdAt: new Date().toISOString(),
-                        updatedAt: new Date().toISOString(),
                     }
                 );
                 console.log('✅ User profile created successfully');
