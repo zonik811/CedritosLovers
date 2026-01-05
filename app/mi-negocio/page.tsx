@@ -4,17 +4,22 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
-import { getVendorByUserId, updateVendor, uploadImage, getImageUrl } from '@/lib/api';
+import { getVendorsByUserId, updateVendor, uploadImage, getImageUrl } from '@/lib/api';
 import { getVendorExtendedInfo, upsertVendorExtendedInfo, getDefaultSchedule, parseSchedule } from '@/lib/vendor-extended-api';
 import type { Vendor, ContactType, VendorSchedule, VendorExtendedInfo } from '@/lib/types';
-import { Loader2, Store, Save, Upload, X, Image as ImageIcon, Truck } from 'lucide-react';
+import { Loader2, Store, Save, Upload, X, Image as ImageIcon, Truck, Plus, ArrowLeft, Check } from 'lucide-react';
 import VendorScheduleEditor from '@/components/VendorScheduleEditor';
 import Link from 'next/link';
 
 export default function MiNegocioPage() {
     const router = useRouter();
     const { user, loading: authLoading } = useAuth();
-    const [vendor, setVendor] = useState<Vendor | null>(null);
+
+    // Multi-business support
+    const [vendors, setVendors] = useState<Vendor[]>([]);
+    const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null);
+    const [showSelector, setShowSelector] = useState(false);
+
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [userRole, setUserRole] = useState<string | null>(null);
@@ -64,35 +69,20 @@ export default function MiNegocioPage() {
                         return;
                     }
 
-                    // Load vendor data
-                    const vendorData = await getVendorByUserId(user.$id);
+                    // Load ALL vendors for this user
+                    const vendorsData = await getVendorsByUserId(user.$id);
+                    setVendors(vendorsData);
 
-                    if (!vendorData) {
-                        setLoading(false);
-                        return;
-                    }
-
-                    setVendor(vendorData);
-                    setFormData({
-                        description: vendorData.description,
-                        contactType: vendorData.contactType,
-                        whatsappNumber: vendorData.whatsappNumber || '',
-                        catalogUrl: vendorData.catalogUrl || '',
-                        address: vendorData.address || '',
-                        hours: vendorData.hours || '',
-                    });
-
-                    if (vendorData.logo) setLogoPreview(vendorData.logo);
-                    if (vendorData.coverImage) setCoverPreview(vendorData.coverImage);
-
-                    // Load extended info
-                    const extended = await getVendorExtendedInfo(vendorData.$id);
-                    if (extended) {
-                        setExtendedInfo(extended);
-                        setHasDelivery(extended.hasDelivery);
-                        setDeliveryFee(extended.deliveryFee || '');
-                        setMinDeliveryAmount(extended.minDeliveryAmount || '');
-                        setSchedule(parseSchedule(extended.schedule));
+                    if (vendorsData.length === 0) {
+                        // No vendors - show CTA
+                        setShowSelector(false);
+                        setSelectedVendor(null);
+                    } else if (vendorsData.length === 1) {
+                        // Single vendor - auto-select
+                        await selectVendor(vendorsData[0]);
+                    } else {
+                        // Multiple vendors - show selector
+                        setShowSelector(true);
                     }
 
                 } catch (error) {
@@ -105,6 +95,42 @@ export default function MiNegocioPage() {
 
         loadVendorData();
     }, [user, router]);
+
+    async function selectVendor(vendor: Vendor) {
+        setSelectedVendor(vendor);
+        setShowSelector(false);
+
+        setFormData({
+            description: vendor.description,
+            contactType: vendor.contactType,
+            whatsappNumber: vendor.whatsappNumber || '',
+            catalogUrl: vendor.catalogUrl || '',
+            address: vendor.address || '',
+            hours: vendor.hours || '',
+        });
+
+        if (vendor.logo) setLogoPreview(vendor.logo);
+        else setLogoPreview('');
+
+        if (vendor.coverImage) setCoverPreview(vendor.coverImage);
+        else setCoverPreview('');
+
+        // Load extended info
+        const extended = await getVendorExtendedInfo(vendor.$id);
+        if (extended) {
+            setExtendedInfo(extended);
+            setHasDelivery(extended.hasDelivery);
+            setDeliveryFee(extended.deliveryFee || '');
+            setMinDeliveryAmount(extended.minDeliveryAmount || '');
+            setSchedule(parseSchedule(extended.schedule));
+        } else {
+            setExtendedInfo(null);
+            setHasDelivery(false);
+            setDeliveryFee('');
+            setMinDeliveryAmount('');
+            setSchedule(getDefaultSchedule());
+        }
+    }
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
@@ -144,24 +170,24 @@ export default function MiNegocioPage() {
     const removeImage = (type: 'logo' | 'cover') => {
         if (type === 'logo') {
             setLogoFile(null);
-            setLogoPreview(vendor?.logo || '');
+            setLogoPreview(selectedVendor?.logo || '');
         } else {
             setCoverFile(null);
-            setCoverPreview(vendor?.coverImage || '');
+            setCoverPreview(selectedVendor?.coverImage || '');
         }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!vendor) return;
+        if (!selectedVendor) return;
 
         setSaving(true);
 
         try {
             // Upload new images if selected
-            let logoUrl = vendor.logo;
-            let coverUrl = vendor.coverImage;
+            let logoUrl = selectedVendor.logo;
+            let coverUrl = selectedVendor.coverImage;
 
             if (logoFile) {
                 const logoId = await uploadImage(logoFile);
@@ -174,14 +200,14 @@ export default function MiNegocioPage() {
             }
 
             // Update vendor
-            await updateVendor(vendor.$id, {
+            await updateVendor(selectedVendor.$id, {
                 ...formData,
                 logo: logoUrl,
                 coverImage: coverUrl,
             });
 
             // Update extended info
-            await upsertVendorExtendedInfo(vendor.$id, {
+            await upsertVendorExtendedInfo(selectedVendor.$id, {
                 hasDelivery,
                 deliveryFee: deliveryFee === '' ? undefined : Number(deliveryFee),
                 minDeliveryAmount: minDeliveryAmount === '' ? undefined : Number(minDeliveryAmount),
@@ -190,10 +216,14 @@ export default function MiNegocioPage() {
 
             alert('✅ Negocio actualizado exitosamente');
 
-            // Reload data
-            const updatedVendor = await getVendorByUserId(user!.$id);
-            if (updatedVendor) {
-                setVendor(updatedVendor);
+            // Reload vendors list
+            const updatedVendors = await getVendorsByUserId(user!.$id);
+            setVendors(updatedVendors);
+
+            // Update selected vendor with new data
+            const updated = updatedVendors.find(v => v.$id === selectedVendor.$id);
+            if (updated) {
+                setSelectedVendor(updated);
             }
         } catch (error: any) {
             console.error('Error updating vendor:', error);
@@ -214,21 +244,23 @@ export default function MiNegocioPage() {
         );
     }
 
-    if (!vendor) {
+    // No vendors - show CTA
+    if (vendors.length === 0) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-50">
-                <div className="text-center bg-white p-8 rounded-lg shadow-lg max-w-md">
+            <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+                <div className="text-center bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg max-w-md">
                     <Store className="text-gray-400 mx-auto mb-4" size={64} />
-                    <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                        No tienes un negocio registrado
+                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                        No tienes negocios registrados
                     </h2>
-                    <p className="text-gray-600 mb-6">
-                        Crea una solicitud para registrar tu negocio en el catálogo
+                    <p className="text-gray-600 dark:text-gray-400 mb-6">
+                        Crea una solicitud para registrar tu primer negocio en el catálogo
                     </p>
                     <Link
                         href="/solicitar-tienda"
-                        className="inline-block px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-semibold"
+                        className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-semibold"
                     >
+                        <Plus size={20} />
                         Solicitar Negocio
                     </Link>
                 </div>
@@ -236,34 +268,145 @@ export default function MiNegocioPage() {
         );
     }
 
+    // Multiple vendors - show selector
+    if (showSelector) {
+        return (
+            <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-12 px-4">
+                <div className="max-w-4xl mx-auto">
+                    <div className="mb-8">
+                        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                            Mis Negocios
+                        </h1>
+                        <p className="text-gray-600 dark:text-gray-400">
+                            Selecciona el negocio que deseas administrar
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                        {vendors.map((vendor) => (
+                            <button
+                                key={vendor.$id}
+                                onClick={() => selectVendor(vendor)}
+                                className="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all overflow-hidden text-left group"
+                            >
+                                {/* Cover */}
+                                <div className="h-32 bg-gradient-to-br from-emerald-400 to-teal-500 relative">
+                                    {vendor.coverImage ? (
+                                        <img
+                                            src={vendor.coverImage}
+                                            alt={vendor.name}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    ) : (
+                                        <div className="w-full h-full flex items-center justify-center">
+                                            <span className="text-white text-4xl opacity-50">
+                                                {vendor.name.charAt(0)}
+                                            </span>
+                                        </div>
+                                    )}
+                                    {/* Status Badge */}
+                                    <div className={`absolute top-2 right-2 px-2 py-1 rounded-full text-xs font-semibold ${vendor.status === 'approved'
+                                            ? 'bg-green-500 text-white'
+                                            : vendor.status === 'pending'
+                                                ? 'bg-yellow-500 text-white'
+                                                : 'bg-red-500 text-white'
+                                        }`}>
+                                        {vendor.status === 'approved' ? '✓ Activo' :
+                                            vendor.status === 'pending' ? '⏳ Pendiente' : '✗ Rechazado'}
+                                    </div>
+                                </div>
+
+                                <div className="p-4">
+                                    {/* Logo */}
+                                    {vendor.logo && (
+                                        <div className="w-12 h-12 rounded-full border-4 border-white dark:border-gray-700 shadow-lg -mt-10 mb-2 overflow-hidden bg-white">
+                                            <img
+                                                src={vendor.logo}
+                                                alt={vendor.name}
+                                                className="w-full h-full object-cover"
+                                            />
+                                        </div>
+                                    )}
+                                    <h3 className="font-bold text-gray-900 dark:text-white group-hover:text-emerald-600 transition-colors">
+                                        {vendor.name}
+                                    </h3>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mt-1">
+                                        {vendor.description}
+                                    </p>
+                                </div>
+                            </button>
+                        ))}
+
+                        {/* Add New Business Card */}
+                        <Link
+                            href="/solicitar-tienda"
+                            className="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all overflow-hidden border-2 border-dashed border-gray-300 dark:border-gray-600 hover:border-emerald-500 flex flex-col items-center justify-center min-h-[200px] group"
+                        >
+                            <Plus className="text-gray-400 group-hover:text-emerald-500 mb-2" size={40} />
+                            <span className="text-gray-600 dark:text-gray-400 group-hover:text-emerald-600 font-medium">
+                                Agregar Nuevo Negocio
+                            </span>
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    // Single vendor selected - show edit form
     return (
-        <div className="min-h-screen bg-gray-50 py-12 px-4">
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-12 px-4">
             <div className="max-w-4xl mx-auto">
                 <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900 mb-2">Mi Negocio</h1>
-                    <p className="text-gray-600">Gestiona la información de tu negocio</p>
+                    {/* Back button if multiple vendors */}
+                    {vendors.length > 1 && (
+                        <button
+                            onClick={() => setShowSelector(true)}
+                            className="inline-flex items-center text-emerald-600 hover:text-emerald-700 mb-4"
+                        >
+                            <ArrowLeft size={20} className="mr-2" />
+                            Volver a Mis Negocios
+                        </button>
+                    )}
+
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                                {vendors.length > 1 ? selectedVendor?.name : 'Mi Negocio'}
+                            </h1>
+                            <p className="text-gray-600 dark:text-gray-400">
+                                Gestiona la información de tu negocio
+                            </p>
+                        </div>
+
+                        {vendors.length > 1 && (
+                            <div className="text-sm text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-3 py-1 rounded-full">
+                                {vendors.length} negocios
+                            </div>
+                        )}
+                    </div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-lg p-8 space-y-6">
+                <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 space-y-6">
                     {/* Business Name (Read-only) */}
                     <div>
-                        <label className="block text-sm font-semibold text-gray-900 mb-2">
+                        <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
                             Nombre del Negocio
                         </label>
                         <input
                             type="text"
-                            value={vendor.name}
+                            value={selectedVendor?.name || ''}
                             disabled
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed"
+                            className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 cursor-not-allowed"
                         />
-                        <p className="mt-1 text-xs text-gray-500">
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                             Solo un administrador puede cambiar el nombre
                         </p>
                     </div>
 
                     {/* Description */}
                     <div>
-                        <label htmlFor="description" className="block text-sm font-semibold text-gray-900 mb-2">
+                        <label htmlFor="description" className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
                             Descripción
                         </label>
                         <textarea
@@ -272,14 +415,14 @@ export default function MiNegocioPage() {
                             value={formData.description}
                             onChange={handleChange}
                             rows={5}
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black"
+                            className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-gray-900 dark:text-white bg-white dark:bg-gray-700"
                             placeholder="Describe tu negocio..."
                         />
                     </div>
 
                     {/* Logo Upload */}
                     <div>
-                        <label className="block text-sm font-semibold text-gray-900 mb-2">
+                        <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
                             Logo del Negocio
                         </label>
                         {!logoPreview ? (
@@ -293,10 +436,10 @@ export default function MiNegocioPage() {
                                 />
                                 <label
                                     htmlFor="logo-upload"
-                                    className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-emerald-500 hover:bg-emerald-50 transition-colors"
+                                    className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors"
                                 >
                                     <Upload className="text-gray-400 mb-2" size={32} />
-                                    <span className="text-sm text-gray-600 font-medium">
+                                    <span className="text-sm text-gray-600 dark:text-gray-400 font-medium">
                                         Click para subir logo
                                     </span>
                                 </label>
@@ -306,7 +449,7 @@ export default function MiNegocioPage() {
                                 <img
                                     src={logoPreview}
                                     alt="Logo preview"
-                                    className="w-full h-full object-cover rounded-lg border-2 border-gray-200"
+                                    className="w-full h-full object-cover rounded-lg border-2 border-gray-200 dark:border-gray-600"
                                 />
                                 <button
                                     type="button"
@@ -321,7 +464,7 @@ export default function MiNegocioPage() {
 
                     {/* Cover Image Upload */}
                     <div>
-                        <label className="block text-sm font-semibold text-gray-900 mb-2">
+                        <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
                             Foto de Portada
                         </label>
                         {!coverPreview ? (
@@ -335,10 +478,10 @@ export default function MiNegocioPage() {
                                 />
                                 <label
                                     htmlFor="cover-upload"
-                                    className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-emerald-500 hover:bg-emerald-50 transition-colors"
+                                    className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors"
                                 >
                                     <ImageIcon className="text-gray-400 mb-2" size={32} />
-                                    <span className="text-sm text-gray-600 font-medium">
+                                    <span className="text-sm text-gray-600 dark:text-gray-400 font-medium">
                                         Click para subir portada
                                     </span>
                                 </label>
@@ -348,7 +491,7 @@ export default function MiNegocioPage() {
                                 <img
                                     src={coverPreview}
                                     alt="Cover preview"
-                                    className="w-full h-full object-cover rounded-lg border-2 border-gray-200"
+                                    className="w-full h-full object-cover rounded-lg border-2 border-gray-200 dark:border-gray-600"
                                 />
                                 <button
                                     type="button"
@@ -363,11 +506,11 @@ export default function MiNegocioPage() {
 
                     {/* Contact Type */}
                     <div>
-                        <label className="block text-sm font-semibold text-gray-900 mb-3">
+                        <label className="block text-sm font-semibold text-gray-900 dark:text-white mb-3">
                             Tipo de Contacto
                         </label>
                         <div className="space-y-3">
-                            <label className="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-emerald-500 transition-colors">
+                            <label className="flex items-center p-4 border-2 border-gray-200 dark:border-gray-600 rounded-lg cursor-pointer hover:border-emerald-500 transition-colors">
                                 <input
                                     type="radio"
                                     name="contactType"
@@ -376,9 +519,9 @@ export default function MiNegocioPage() {
                                     onChange={handleChange}
                                     className="text-emerald-600 focus:ring-emerald-500"
                                 />
-                                <span className="ml-3 text-gray-900 font-medium">WhatsApp</span>
+                                <span className="ml-3 text-gray-900 dark:text-white font-medium">WhatsApp</span>
                             </label>
-                            <label className="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-emerald-500 transition-colors">
+                            <label className="flex items-center p-4 border-2 border-gray-200 dark:border-gray-600 rounded-lg cursor-pointer hover:border-emerald-500 transition-colors">
                                 <input
                                     type="radio"
                                     name="contactType"
@@ -387,7 +530,7 @@ export default function MiNegocioPage() {
                                     onChange={handleChange}
                                     className="text-emerald-600 focus:ring-emerald-500"
                                 />
-                                <span className="ml-3 text-gray-900 font-medium">Catálogo Digital</span>
+                                <span className="ml-3 text-gray-900 dark:text-white font-medium">Catálogo Digital</span>
                             </label>
                         </div>
                     </div>
@@ -395,7 +538,7 @@ export default function MiNegocioPage() {
                     {/* WhatsApp Number */}
                     {formData.contactType === 'whatsapp' && (
                         <div>
-                            <label htmlFor="whatsappNumber" className="block text-sm font-semibold text-gray-900 mb-2">
+                            <label htmlFor="whatsappNumber" className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
                                 Número de WhatsApp
                             </label>
                             <input
@@ -404,7 +547,7 @@ export default function MiNegocioPage() {
                                 name="whatsappNumber"
                                 value={formData.whatsappNumber}
                                 onChange={handleChange}
-                                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black"
+                                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-gray-900 dark:text-white bg-white dark:bg-gray-700"
                                 placeholder="3001234567"
                             />
                         </div>
@@ -413,7 +556,7 @@ export default function MiNegocioPage() {
                     {/* Catalog URL */}
                     {formData.contactType === 'digital_catalog' && (
                         <div>
-                            <label htmlFor="catalogUrl" className="block text-sm font-semibold text-gray-900 mb-2">
+                            <label htmlFor="catalogUrl" className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
                                 URL del Catálogo
                             </label>
                             <input
@@ -422,7 +565,7 @@ export default function MiNegocioPage() {
                                 name="catalogUrl"
                                 value={formData.catalogUrl}
                                 onChange={handleChange}
-                                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black"
+                                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-gray-900 dark:text-white bg-white dark:bg-gray-700"
                                 placeholder="https://..."
                             />
                         </div>
@@ -430,7 +573,7 @@ export default function MiNegocioPage() {
 
                     {/* Address */}
                     <div>
-                        <label htmlFor="address" className="block text-sm font-semibold text-gray-900 mb-2">
+                        <label htmlFor="address" className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
                             Dirección
                         </label>
                         <input
@@ -439,17 +582,17 @@ export default function MiNegocioPage() {
                             name="address"
                             value={formData.address}
                             onChange={handleChange}
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black"
+                            className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-gray-900 dark:text-white bg-white dark:bg-gray-700"
                             placeholder="Ej: Calle 123 #45-67"
                         />
-                        <p className="mt-1 text-xs text-gray-500">
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                             Deja este campo vacío si tu negocio es solo a domicilio (Cocina Oculta) 🚚
                         </p>
                     </div>
 
                     {/* Divider */}
-                    <div className="border-t border-gray-200 pt-6">
-                        <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                    <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+                        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
                             <Truck className="text-emerald-600" size={24} />
                             Información de Servicio
                         </h2>
@@ -464,15 +607,15 @@ export default function MiNegocioPage() {
                                 onChange={(e) => setHasDelivery(e.target.checked)}
                                 className="w-5 h-5 text-emerald-600 border-gray-300 rounded focus:ring-emerald-500"
                             />
-                            <span className="font-semibold text-gray-900">¿Ofrece servicio a domicilio?</span>
+                            <span className="font-semibold text-gray-900 dark:text-white">¿Ofrece servicio a domicilio?</span>
                         </label>
                     </div>
 
                     {/* Delivery Details */}
                     {hasDelivery && (
-                        <div className="grid md:grid-cols-2 gap-4 pl-8 border-l-4 border-emerald-200">
+                        <div className="grid md:grid-cols-2 gap-4 pl-8 border-l-4 border-emerald-200 dark:border-emerald-800">
                             <div>
-                                <label htmlFor="deliveryFee" className="block text-sm font-semibold text-gray-900 mb-2">
+                                <label htmlFor="deliveryFee" className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
                                     Costo de Domicilio (COP)
                                 </label>
                                 <input
@@ -480,13 +623,13 @@ export default function MiNegocioPage() {
                                     id="deliveryFee"
                                     value={deliveryFee}
                                     onChange={(e) => setDeliveryFee(e.target.value === '' ? '' : Number(e.target.value))}
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black"
+                                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-gray-900 dark:text-white bg-white dark:bg-gray-700"
                                     placeholder="5000"
                                     min="0"
                                 />
                             </div>
                             <div>
-                                <label htmlFor="minDeliveryAmount" className="block text-sm font-semibold text-gray-900 mb-2">
+                                <label htmlFor="minDeliveryAmount" className="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
                                     Pedido Mínimo (COP)
                                 </label>
                                 <input
@@ -494,7 +637,7 @@ export default function MiNegocioPage() {
                                     id="minDeliveryAmount"
                                     value={minDeliveryAmount}
                                     onChange={(e) => setMinDeliveryAmount(e.target.value === '' ? '' : Number(e.target.value))}
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black"
+                                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-gray-900 dark:text-white bg-white dark:bg-gray-700"
                                     placeholder="20000"
                                     min="0"
                                 />
@@ -503,7 +646,7 @@ export default function MiNegocioPage() {
                     )}
 
                     {/* Schedule Editor */}
-                    <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
+                    <div className="bg-gray-50 dark:bg-gray-700 p-6 rounded-lg">
                         <VendorScheduleEditor
                             schedule={schedule}
                             onChange={setSchedule}

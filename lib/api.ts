@@ -105,6 +105,15 @@ export async function getVendorByUserId(userId: string) {
         : null;
 }
 
+export async function getVendorsByUserId(userId: string): Promise<Vendor[]> {
+    const response = await databases.listDocuments(
+        DATABASE_ID,
+        COLLECTION_IDS.VENDORS,
+        [Query.equal('userId', userId)]
+    );
+    return response.documents as unknown as Vendor[];
+}
+
 export async function deleteVendor(vendorId: string) {
     await databases.deleteDocument(
         DATABASE_ID,
