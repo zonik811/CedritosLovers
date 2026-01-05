@@ -245,3 +245,49 @@ export interface Rental {
     $createdAt: string;
     $updatedAt: string;
 }
+
+// Classifieds
+export type ClassifiedCategory = 'electronics' | 'furniture' | 'clothing' | 'vehicles' | 'home' | 'sports' | 'other';
+export type ClassifiedCondition = 'new' | 'like_new' | 'good' | 'fair';
+export type ClassifiedStatus = 'pending' | 'approved' | 'rejected' | 'expired' | 'sold';
+
+export const CLASSIFIED_CATEGORIES = {
+    electronics: { name: 'Electrónicos', icon: '📱' },
+    furniture: { name: 'Muebles', icon: '🛋️' },
+    clothing: { name: 'Ropa', icon: '👕' },
+    vehicles: { name: 'Vehículos', icon: '🚗' },
+    home: { name: 'Hogar', icon: '🏠' },
+    sports: { name: 'Deportes', icon: '⚽' },
+    other: { name: 'Otros', icon: '📦' },
+} as const;
+
+export const CLASSIFIED_CONDITIONS = {
+    new: { name: 'Nuevo', color: 'emerald' },
+    like_new: { name: 'Como nuevo', color: 'blue' },
+    good: { name: 'Buen estado', color: 'amber' },
+    fair: { name: 'Regular', color: 'gray' },
+} as const;
+
+export interface Classified {
+    $id: string;
+    userId: string;
+    userName: string;
+    userPhone: string;
+    category: ClassifiedCategory;
+    title: string;
+    description: string;
+    price: number;
+    condition: ClassifiedCondition;
+    images: string[];
+    externalUrl?: string;
+    planType: AdPlanType;
+    planDays: number;
+    publicationPrice: number;
+    status: ClassifiedStatus;
+    startDate?: string;
+    endDate?: string;
+    requestedAt: string;
+    approvedBy?: string;
+    $createdAt: string;
+    $updatedAt: string;
+}

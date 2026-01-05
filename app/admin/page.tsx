@@ -5,17 +5,18 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
 import { Query, ID } from 'appwrite';
-import type { VendorRequest, VendorStatus, News, Event, Vendor, SeniorActivity, Advertisement, Rental } from '@/lib/types';
+import type { VendorRequest, VendorStatus, News, Event, Vendor, SeniorActivity, Advertisement, Rental, Classified } from '@/lib/types';
 import { getAllVendors, deleteVendor, toggleVendorStatus, getAllSeniorActivities, deleteSeniorActivity, updateVendor, createSeniorActivity, updateSeniorActivity } from '@/lib/api';
 import { getPendingAdvertisements, approveAdvertisement, rejectAdvertisement, getAllAdvertisements } from '@/lib/advertisements-api';
 import { getPendingRentals, approveRental, rejectRental } from '@/lib/rentals-api';
-import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar, Users, Megaphone, Home } from 'lucide-react';
+import { getPendingClassifieds, approveClassified, rejectClassified } from '@/lib/classifieds-api';
+import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar, Users, Megaphone, Home, ShoppingBag } from 'lucide-react';
 import NewsFormModal from '@/components/NewsFormModal';
 import EventFormModal from '@/components/EventFormModal';
 import VendorEditModal from '@/components/VendorEditModal';
 import SeniorActivityFormModal from '@/components/SeniorActivityFormModal';
 
-type TabType = 'requests' | 'vendors' | 'news' | 'events' | 'senior' | 'ads' | 'rentals';
+type TabType = 'requests' | 'vendors' | 'news' | 'events' | 'senior' | 'ads' | 'rentals' | 'classifieds';
 type SeniorSubTab = 'activities' | 'services';
 
 export default function AdminDashboard() {
@@ -45,6 +46,9 @@ export default function AdminDashboard() {
 
     // Rentals state
     const [pendingRentals, setPendingRentals] = useState<Rental[]>([]);
+
+    // Classifieds state
+    const [pendingClassifieds, setPendingClassifieds] = useState<Classified[]>([]);
 
     useEffect(() => {
         if (!authLoading && !user) {
@@ -465,6 +469,41 @@ export default function AdminDashboard() {
         }
     }
 
+    // Classified functions
+    async function loadClassifieds() {
+        const items = await getPendingClassifieds();
+        setPendingClassifieds(items);
+    }
+
+    async function handleApproveClassified(classifiedId: string) {
+        if (!user) return;
+        setProcessingId(classifiedId);
+        try {
+            await approveClassified(classifiedId, user.$id);
+            await loadClassifieds();
+        } catch (error) {
+            console.error('Error approving classified:', error);
+            alert('Error al aprobar el artículo');
+        } finally {
+            setProcessingId(null);
+        }
+    }
+
+    async function handleRejectClassified(classifiedId: string) {
+        if (!user) return;
+        if (!confirm('¿Estás seguro de rechazar este artículo?')) return;
+        setProcessingId(classifiedId);
+        try {
+            await rejectClassified(classifiedId, user.$id);
+            await loadClassifieds();
+        } catch (error) {
+            console.error('Error rejecting classified:', error);
+            alert('Error al rechazar el artículo');
+        } finally {
+            setProcessingId(null);
+        }
+    }
+
     if (authLoading || loading || !userRole) {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -609,6 +648,26 @@ export default function AdminDashboard() {
                                     {pendingRentals.length > 0 && (
                                         <span className="bg-blue-500 text-white text-xs px-2 py-1 rounded-full">
                                             {pendingRentals.length}
+                                        </span>
+                                    )}
+                                </div>
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setActiveTab('classifieds');
+                                    loadClassifieds();
+                                }}
+                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'classifieds'
+                                    ? 'border-purple-600 text-purple-600'
+                                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <ShoppingBag size={20} />
+                                    Clasificados
+                                    {pendingClassifieds.length > 0 && (
+                                        <span className="bg-purple-500 text-white text-xs px-2 py-1 rounded-full">
+                                            {pendingClassifieds.length}
                                         </span>
                                     )}
                                 </div>
@@ -1238,7 +1297,74 @@ export default function AdminDashboard() {
                                                 disabled={processingId === rental.$id}
                                                 className="flex-1 px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center justify-center gap-1 disabled:opacity-50 text-sm"
                                             >
-                                                <XCircle size={16} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Classifieds Tab */}
+            {activeTab === 'classifieds' && (
+                <div className="space-y-4">
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-2xl font-bold text-gray-900">
+                            Solicitudes de Clasificados
+                        </h2>
+                    </div>
+
+                    {pendingClassifieds.length === 0 ? (
+                        <div className="bg-white rounded-lg p-12 text-center shadow-lg">
+                            <CheckCircle className="text-green-500 mx-auto mb-4" size={64} />
+                            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                                No hay solicitudes pendientes
+                            </h3>
+                            <p className="text-gray-600">Todos los artículos han sido procesados</p>
+                        </div>
+                    ) : (
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {pendingClassifieds.map((item) => (
+                                <div key={item.$id} className="bg-white rounded-lg shadow-lg overflow-hidden">
+                                    <div className="h-36 bg-gray-200">
+                                        {item.images && item.images.length > 0 ? (
+                                            <img src={item.images[0]} alt={item.title} className="w-full h-full object-cover" />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center text-gray-400">
+                                                <ShoppingBag size={40} />
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className="p-4">
+                                        <div className="flex justify-between items-start mb-2">
+                                            <h3 className="text-md font-bold text-gray-900 line-clamp-1">{item.title}</h3>
+                                            <span className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded-full text-xs">
+                                                {item.category}
+                                            </span>
+                                        </div>
+                                        <p className="text-purple-600 text-sm font-medium mb-1">{item.userName}</p>
+                                        <p className="text-gray-500 text-xs line-clamp-2 mb-2">{item.description}</p>
+                                        <div className="flex justify-between text-xs text-gray-500 mb-3">
+                                            <span><strong>Precio:</strong> ${item.price.toLocaleString()}</span>
+                                            <span><strong>Pub:</strong> ${item.publicationPrice.toLocaleString()}</span>
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <button
+                                                onClick={() => handleApproveClassified(item.$id)}
+                                                disabled={processingId === item.$id}
+                                                className="flex-1 px-2 py-1.5 bg-emerald-600 text-white rounded text-xs hover:bg-emerald-700 flex items-center justify-center gap-1 disabled:opacity-50"
+                                            >
+                                                {processingId === item.$id ? <Loader2 className="animate-spin" size={12} /> : <CheckCircle size={12} />}
+                                                Aprobar
+                                            </button>
+                                            <button
+                                                onClick={() => handleRejectClassified(item.$id)}
+                                                disabled={processingId === item.$id}
+                                                className="flex-1 px-2 py-1.5 bg-red-600 text-white rounded text-xs hover:bg-red-700 flex items-center justify-center gap-1 disabled:opacity-50"
+                                            >
+                                                <XCircle size={12} />
                                                 Rechazar
                                             </button>
                                         </div>

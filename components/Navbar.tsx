@@ -259,6 +259,15 @@ export default function Navbar() {
                                         🏠 Arriendos
                                     </Link>
                                     <Link
+                                        href="/clasificados"
+                                        className={`px-4 py-2 font-medium transition-colors ${pathname === '/clasificados'
+                                            ? 'text-purple-600'
+                                            : 'text-gray-700 hover:text-purple-600'
+                                            }`}
+                                    >
+                                        🛒 Clasificados
+                                    </Link>
+                                    <Link
                                         href="/favoritos"
                                         className={`flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${pathname === '/favoritos'
                                             ? 'text-red-500 bg-red-50'
@@ -475,6 +484,13 @@ export default function Navbar() {
                                         className="flex items-center gap-2 w-full px-4 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors font-medium"
                                     >
                                         🏠 Arriendos
+                                    </Link>
+                                    <Link
+                                        href="/clasificados"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="flex items-center gap-2 w-full px-4 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition-colors font-medium"
+                                    >
+                                        🛒 Clasificados
                                     </Link>
                                     <Link
                                         href="/favoritos"
