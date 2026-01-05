@@ -182,3 +182,31 @@ export interface Favorite {
     vendorId: string;
     $createdAt: string;
 }
+
+export type AdPlanType = 'basic' | 'standard' | 'premium';
+export type AdStatus = 'pending' | 'approved' | 'rejected' | 'expired';
+
+export interface Advertisement {
+    $id: string;
+    vendorId: string;
+    vendorName: string;
+    image: string;
+    title: string;
+    description?: string;
+    planType: AdPlanType;
+    planDays: number;
+    price: number;
+    status: AdStatus;
+    startDate?: string;
+    endDate?: string;
+    requestedAt: string;
+    approvedBy?: string;
+    $createdAt: string;
+    $updatedAt: string;
+}
+
+export const AD_PLANS = {
+    basic: { name: 'Básico', days: 7, price: 15000 },
+    standard: { name: 'Estándar', days: 15, price: 25000 },
+    premium: { name: 'Premium', days: 30, price: 40000 },
+} as const;

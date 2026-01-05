@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, Store, Star, TrendingUp, MapPin } from 'lucide-react';
+import AdvertisementCarousel from '@/components/AdvertisementCarousel';
 
 export default function HomePage() {
   return (
@@ -35,6 +36,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Advertisement Carousel */}
+      <AdvertisementCarousel />
 
       {/* Features Section */}
       <section className="py-20 bg-gray-50 dark:bg-gray-900">
