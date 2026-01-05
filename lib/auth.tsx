@@ -26,10 +26,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
             const currentUser = await account.get();
             setUser(currentUser);
+
+            // Ensure user profile exists
+            await ensureUserProfile(currentUser);
         } catch (error) {
             setUser(null);
         } finally {
             setLoading(false);
+        }
+    }
+
+    // Create user profile if it doesn't exist
+    async function ensureUserProfile(authUser: Models.User<Models.Preferences>) {
+        try {
+            await databases.getDocument(
+                DATABASE_ID,
+                COLLECTION_IDS.USERS,
+                authUser.$id
+            );
+            // Profile exists, all good
+        } catch (error: any) {
+            // If 404, create the profile
+            if (error.code === 404) {
+                console.log('📝 Creating missing user profile...');
+                try {
+                    await databases.createDocument(
+                        DATABASE_ID,
+                        COLLECTION_IDS.USERS,
+                        authUser.$id,
+                        {
+                            userId: authUser.$id,
+                            displayName: authUser.name || authUser.email.split('@')[0],
+                            role: 'client',
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString(),
+                        }
+                    );
+                    console.log('✅ User profile created automatically');
+                } catch (createError: any) {
+                    console.error('❌ Could not auto-create profile:', createError.message);
+                }
+            }
         }
     }
 
@@ -39,7 +76,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     async function logout() {
-        await account.deleteSession('current');
+        try {
+            await account.deleteSession('current');
+        } catch (error) {
+            // Ignore logout errors
+        }
         setUser(null);
     }
 
@@ -66,13 +107,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             } catch (error: any) {
                 console.error('❌ Error creating user profile:', error);
                 console.error('Error details:', JSON.stringify(error, null, 2));
-                // Delete the auth user if profile creation fails
-                try {
-                    await account.deleteSession('current');
-                } catch (e) {
-                    // Ignore cleanup errors
-                }
-                throw new Error(`No se pudo crear el perfil de usuario: ${error.message || 'Error desconocido'}`);
+                // Don't throw - the ensureUserProfile will create it on next login
+                console.log('⚠️ Profile will be created on first login');
             }
 
             // Login after successful registration
