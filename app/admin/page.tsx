@@ -5,15 +5,16 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
 import { Query, ID } from 'appwrite';
-import type { VendorRequest, VendorStatus, News, Event, Vendor, SeniorActivity } from '@/lib/types';
+import type { VendorRequest, VendorStatus, News, Event, Vendor, SeniorActivity, Advertisement } from '@/lib/types';
 import { getAllVendors, deleteVendor, toggleVendorStatus, getAllSeniorActivities, deleteSeniorActivity, updateVendor, createSeniorActivity, updateSeniorActivity } from '@/lib/api';
-import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar, Users } from 'lucide-react';
+import { getPendingAdvertisements, approveAdvertisement, rejectAdvertisement, getAllAdvertisements } from '@/lib/advertisements-api';
+import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar, Users, Megaphone } from 'lucide-react';
 import NewsFormModal from '@/components/NewsFormModal';
 import EventFormModal from '@/components/EventFormModal';
 import VendorEditModal from '@/components/VendorEditModal';
 import SeniorActivityFormModal from '@/components/SeniorActivityFormModal';
 
-type TabType = 'requests' | 'vendors' | 'news' | 'events' | 'senior';
+type TabType = 'requests' | 'vendors' | 'news' | 'events' | 'senior' | 'ads';
 type SeniorSubTab = 'activities' | 'services';
 
 export default function AdminDashboard() {
@@ -37,6 +38,9 @@ export default function AdminDashboard() {
     const [seniorSubTab, setSeniorSubTab] = useState<SeniorSubTab>('activities');
     const [showSeniorActivityModal, setShowSeniorActivityModal] = useState(false);
     const [editingSeniorActivity, setEditingSeniorActivity] = useState<SeniorActivity | undefined>();
+
+    // Advertisement state
+    const [pendingAds, setPendingAds] = useState<Advertisement[]>([]);
 
     useEffect(() => {
         if (!authLoading && !user) {
@@ -387,6 +391,41 @@ export default function AdminDashboard() {
         setEditingEvent(undefined);
     }
 
+    // Advertisement functions
+    async function loadAds() {
+        const ads = await getPendingAdvertisements();
+        setPendingAds(ads);
+    }
+
+    async function handleApproveAd(adId: string) {
+        if (!user) return;
+        setProcessingId(adId);
+        try {
+            await approveAdvertisement(adId, user.$id);
+            await loadAds();
+        } catch (error) {
+            console.error('Error approving ad:', error);
+            alert('Error al aprobar la publicidad');
+        } finally {
+            setProcessingId(null);
+        }
+    }
+
+    async function handleRejectAd(adId: string) {
+        if (!user) return;
+        if (!confirm('¿Estás seguro de rechazar esta solicitud?')) return;
+        setProcessingId(adId);
+        try {
+            await rejectAdvertisement(adId, user.$id);
+            await loadAds();
+        } catch (error) {
+            console.error('Error rejecting ad:', error);
+            alert('Error al rechazar la publicidad');
+        } finally {
+            setProcessingId(null);
+        }
+    }
+
     if (authLoading || loading || !userRole) {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -493,6 +532,26 @@ export default function AdminDashboard() {
                                     <Users size={20} />
                                     Adulto Mayor
                                     <span className="text-xs text-gray-500">({seniorActivities.length})</span>
+                                </div>
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setActiveTab('ads');
+                                    loadAds();
+                                }}
+                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'ads'
+                                    ? 'border-amber-600 text-amber-600'
+                                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <Megaphone size={20} />
+                                    Publicidad
+                                    {pendingAds.length > 0 && (
+                                        <span className="bg-amber-500 text-white text-xs px-2 py-1 rounded-full">
+                                            {pendingAds.length}
+                                        </span>
+                                    )}
                                 </div>
                             </button>
                         </div>
@@ -957,6 +1016,94 @@ export default function AdminDashboard() {
                     </div>
                 )}
             </div>
+
+            {/* Advertisements Tab */}
+            {activeTab === 'ads' && (
+                <div className="space-y-4">
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-2xl font-bold text-gray-900">
+                            Solicitudes de Publicidad
+                        </h2>
+                    </div>
+
+                    {pendingAds.length === 0 ? (
+                        <div className="bg-white rounded-lg p-12 text-center shadow-lg">
+                            <CheckCircle className="text-green-500 mx-auto mb-4" size={64} />
+                            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                                No hay solicitudes pendientes
+                            </h3>
+                            <p className="text-gray-600">Todas las solicitudes han sido procesadas</p>
+                        </div>
+                    ) : (
+                        <div className="space-y-4">
+                            {pendingAds.map((ad) => (
+                                <div key={ad.$id} className="bg-white rounded-lg shadow-lg overflow-hidden">
+                                    <div className="md:flex">
+                                        {/* Image Preview */}
+                                        <div className="md:w-1/3">
+                                            <img
+                                                src={ad.image}
+                                                alt={ad.title}
+                                                className="w-full h-48 md:h-full object-cover"
+                                            />
+                                        </div>
+                                        {/* Details */}
+                                        <div className="p-6 md:w-2/3">
+                                            <div className="flex justify-between items-start mb-4">
+                                                <div>
+                                                    <h3 className="text-xl font-bold text-gray-900">
+                                                        {ad.title}
+                                                    </h3>
+                                                    <p className="text-emerald-600 font-medium">
+                                                        {ad.vendorName}
+                                                    </p>
+                                                </div>
+                                                <span className="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-sm font-semibold">
+                                                    Plan {ad.planType === 'basic' ? 'Básico' : ad.planType === 'standard' ? 'Estándar' : 'Premium'}
+                                                </span>
+                                            </div>
+
+                                            {ad.description && (
+                                                <p className="text-gray-600 mb-4">{ad.description}</p>
+                                            )}
+
+                                            <div className="flex gap-4 text-sm text-gray-500 mb-4">
+                                                <span><strong>Duración:</strong> {ad.planDays} días</span>
+                                                <span><strong>Precio:</strong> ${ad.price.toLocaleString()} COP</span>
+                                                <span><strong>Fecha:</strong> {new Date(ad.requestedAt).toLocaleDateString()}</span>
+                                            </div>
+
+                                            {/* Actions */}
+                                            <div className="flex gap-3">
+                                                <button
+                                                    onClick={() => handleApproveAd(ad.$id)}
+                                                    disabled={processingId === ad.$id}
+                                                    className="flex-1 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                                                >
+                                                    {processingId === ad.$id ? (
+                                                        <Loader2 className="animate-spin" size={18} />
+                                                    ) : (
+                                                        <CheckCircle size={18} />
+                                                    )}
+                                                    Aprobar
+                                                </button>
+                                                <button
+                                                    onClick={() => handleRejectAd(ad.$id)}
+                                                    disabled={processingId === ad.$id}
+                                                    className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                                                >
+                                                    <XCircle size={18} />
+                                                    Rechazar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
 
             {/* News Form Modal */}
             {showNewsModal && (
