@@ -301,7 +301,10 @@ export async function uploadImage(file: File) {
 }
 
 export function getImageUrl(fileId: string) {
-    return `https://cloud.appwrite.io/v1/storage/buckets/${BUCKET_ID}/files/${fileId}/view?project=${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}`;
+    const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || 'https://cloud.appwrite.io/v1';
+    // Remove /v1 suffix if present for constructing storage URL
+    const baseUrl = endpoint.replace(/\/v1$/, '');
+    return `${baseUrl}/v1/storage/buckets/${BUCKET_ID}/files/${fileId}/view?project=${process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}`;
 }
 
 // ========== SENIOR ACTIVITIES ==========
