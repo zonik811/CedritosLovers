@@ -547,6 +547,41 @@ export default function AdminDashboard() {
         }
     }
 
+    // Driver functions
+    async function loadDrivers() {
+        const drivers = await getPendingDrivers();
+        setPendingDrivers(drivers);
+    }
+
+    async function handleApproveDriver(driverId: string) {
+        if (!user) return;
+        setProcessingId(driverId);
+        try {
+            await approveDriver(driverId, user.$id);
+            await loadDrivers();
+        } catch (error) {
+            console.error('Error approving driver:', error);
+            alert('Error al aprobar conductor');
+        } finally {
+            setProcessingId(null);
+        }
+    }
+
+    async function handleRejectDriver(driverId: string) {
+        if (!user) return;
+        if (!confirm('¿Estás seguro de rechazar este conductor?')) return;
+        setProcessingId(driverId);
+        try {
+            await rejectDriver(driverId, user.$id);
+            await loadDrivers();
+        } catch (error) {
+            console.error('Error rejecting driver:', error);
+            alert('Error al rechazar conductor');
+        } finally {
+            setProcessingId(null);
+        }
+    }
+
     if (authLoading || loading || !userRole) {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -731,6 +766,26 @@ export default function AdminDashboard() {
                                     {pendingJobs.length > 0 && (
                                         <span className="bg-teal-500 text-white text-xs px-2 py-1 rounded-full">
                                             {pendingJobs.length}
+                                        </span>
+                                    )}
+                                </div>
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setActiveTab('drivers');
+                                    loadDrivers();
+                                }}
+                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'drivers'
+                                    ? 'border-blue-600 text-blue-600'
+                                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <Car size={20} />
+                                    Conductores
+                                    {pendingDrivers.length > 0 && (
+                                        <span className="bg-blue-500 text-white text-xs px-2 py-1 rounded-full">
+                                            {pendingDrivers.length}
                                         </span>
                                     )}
                                 </div>
@@ -1502,6 +1557,84 @@ export default function AdminDashboard() {
                                                 className="flex-1 px-2 py-1.5 bg-red-600 text-white rounded text-xs hover:bg-red-700 flex items-center justify-center gap-1 disabled:opacity-50"
                                             >
                                                 <XCircle size={12} />
+                                                Rechazar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Drivers Tab */}
+            {activeTab === 'drivers' && (
+                <div className="space-y-4">
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-2xl font-bold text-gray-900">
+                            Solicitudes de Conductores
+                        </h2>
+                    </div>
+
+                    {pendingDrivers.length === 0 ? (
+                        <div className="bg-white rounded-lg p-12 text-center shadow-lg">
+                            <CheckCircle className="text-green-500 mx-auto mb-4" size={64} />
+                            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                                No hay solicitudes pendientes
+                            </h3>
+                            <p className="text-gray-600">Todos los conductores han sido procesados</p>
+                        </div>
+                    ) : (
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {pendingDrivers.map((driver) => (
+                                <div key={driver.$id} className="bg-white rounded-lg shadow-lg overflow-hidden">
+                                    <div className="p-5 bg-gradient-to-r from-blue-600 to-cyan-600 text-white">
+                                        <div className="flex items-center gap-3 mb-2">
+                                            <div className="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                                                <Car size={24} />
+                                            </div>
+                                            <div>
+                                                <h3 className="font-bold text-lg">{driver.userName}</h3>
+                                                <p className="text-sm text-blue-100">{driver.phone}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="p-4 space-y-2">
+                                        <div className="bg-blue-50 p-3 rounded-lg">
+                                            <p className="text-sm text-gray-700">
+                                                <strong>Vehículo:</strong> {driver.vehicleModel}
+                                            </p>
+                                            <p className="text-sm text-gray-700">
+                                                <strong>Placa:</strong> {driver.vehiclePlate}
+                                            </p>
+                                            <p className="text-sm text-gray-700">
+                                                <strong>Color:</strong> {driver.vehicleColor}
+                                            </p>
+                                            <p className="text-sm text-gray-700">
+                                                <strong>Plazas:</strong> {driver.totalSeats}
+                                            </p>
+                                        </div>
+                                        {driver.regularSchedule && (
+                                            <div className="text-xs text-gray-600 bg-gray-50 p-2 rounded">
+                                                <strong>Horario:</strong> {driver.regularSchedule}
+                                            </div>
+                                        )}
+                                        <div className="flex gap-2 pt-2">
+                                            <button
+                                                onClick={() => handleApproveDriver(driver.$id)}
+                                                disabled={processingId === driver.$id}
+                                                className="flex-1 px-2 py-2 bg-emerald-600 text-white rounded text-sm hover:bg-emerald-700 flex items-center justify-center gap-1 disabled:opacity-50"
+                                            >
+                                                {processingId === driver.$id ? <Loader2 className="animate-spin" size={14} /> : <CheckCircle size={14} />}
+                                                Aprobar
+                                            </button>
+                                            <button
+                                                onClick={() => handleRejectDriver(driver.$id)}
+                                                disabled={processingId === driver.$id}
+                                                className="flex-1 px-2 py-2 bg-red-600 text-white rounded text-sm hover:bg-red-700 flex items-center justify-center gap-1 disabled:opacity-50"
+                                            >
+                                                <XCircle size={14} />
                                                 Rechazar
                                             </button>
                                         </div>
