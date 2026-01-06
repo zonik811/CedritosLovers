@@ -612,8 +612,8 @@ export default function AdminDashboard() {
 
                 {/* Tabs */}
                 <div className="bg-white rounded-lg shadow mb-6">
-                    <div className="border-b border-gray-200">
-                        <div className="flex">
+                    <div className="border-b border-gray-200 overflow-x-auto">
+                        <div className="flex flex-wrap lg:flex-nowrap min-w-max lg:min-w-0">
                             {userRole === 'admin' && (
                                 <>
                                     <button
