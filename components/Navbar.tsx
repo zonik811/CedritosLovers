@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { useTheme } from '@/lib/theme';
 import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
-import { Menu, X, ChevronDown, Moon, Sun, Heart, ShoppingBag, Briefcase, Users, Gamepad2 } from 'lucide-react';
+import { Menu, X, ChevronDown, ChevronRight, Moon, Sun, Heart, ShoppingBag, Briefcase, Users, Gamepad2 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { getCategories, getSubcategoriesByCategory } from '@/lib/api';
 import type { Category, Subcategory } from '@/lib/types';
@@ -100,48 +100,60 @@ export default function Navbar() {
                                 <ChevronDown size={16} className={`transition-transform ${openDropdown === 'marketplace' ? 'rotate-180' : ''}`} />
                             </button>
                             {openDropdown === 'marketplace' && (
-                                <div className="absolute left-0 mt-1 w-80 bg-white rounded-lg shadow-xl border border-gray-100 py-2 max-h-96 overflow-y-auto">
-                                    <Link href="/catalogo" className="block px-4 py-2 text-sm font-bold text-emerald-700 hover:bg-emerald-50 border-b border-gray-100">
-                                        🏪 Ver Catálogo Completo
-                                    </Link>
-
-                                    {categories.length > 0 && (
-                                        <div className="py-2">
-                                            <p className="px-4 py-1 text-xs font-semibold text-gray-500 uppercase">Categorías</p>
-                                            {categories.map((category) => (
-                                                <div key={category.$id} className="border-b border-gray-50 last:border-0">
-                                                    <Link
-                                                        href={`/catalogo?category=${category.$id}`}
-                                                        className="block px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-emerald-50 hover:text-emerald-600"
-                                                    >
-                                                        {category.icon} {category.name}
-                                                    </Link>
-                                                    {subcategories[category.$id]?.length > 0 && (
-                                                        <div className="pl-6 pb-1">
-                                                            {subcategories[category.$id].map((sub) => (
-                                                                <Link
-                                                                    key={sub.$id}
-                                                                    href={`/catalogo?category=${category.$id}&subcategory=${sub.$id}`}
-                                                                    className="block px-3 py-1 text-xs text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 rounded"
-                                                                >
-                                                                    • {sub.name}
-                                                                </Link>
-                                                            ))}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            ))}
+                                <div className="absolute left-0 mt-1 w-56 bg-white rounded-lg shadow-xl border border-gray-100 py-2">
+                                    {/* Catálogo with submenu */}
+                                    <div
+                                        className="relative group"
+                                        onMouseEnter={() => setOpenDropdown('marketplace')}
+                                    >
+                                        <div className="flex items-center justify-between px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors cursor-pointer">
+                                            <span>🏪 Catálogo de Negocios</span>
+                                            <ChevronRight size={16} />
                                         </div>
-                                    )}
 
-                                    <div className="border-t border-gray-100 pt-2">
-                                        <Link href="/anuncios" className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
-                                            📢 Publicidad
-                                        </Link>
-                                        <Link href="/clasificados" className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
-                                            🛒 Clasificados
-                                        </Link>
+                                        {/* Submenu with categories */}
+                                        <div className="invisible group-hover:visible absolute left-full top-0 ml-1 w-72 bg-white rounded-lg shadow-xl border border-gray-100 py-2 max-h-96 overflow-y-auto">
+                                            <Link href="/catalogo" className="block px-4 py-2 text-sm font-bold text-emerald-700 hover:bg-emerald-50 border-b border-gray-100">
+                                                Ver Todas las Categorías
+                                            </Link>
+
+                                            {categories.length > 0 && (
+                                                <div className="py-2">
+                                                    {categories.map((category) => (
+                                                        <div key={category.$id} className="border-b border-gray-50 last:border-0">
+                                                            <Link
+                                                                href={`/catalogo?category=${category.$id}`}
+                                                                className="block px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-emerald-50 hover:text-emerald-600"
+                                                            >
+                                                                {category.icon} {category.name}
+                                                            </Link>
+                                                            {subcategories[category.$id]?.length > 0 && (
+                                                                <div className="pl-6 pb-1">
+                                                                    {subcategories[category.$id].map((sub) => (
+                                                                        <Link
+                                                                            key={sub.$id}
+                                                                            href={`/catalogo?category=${category.$id}&subcategory=${sub.$id}`}
+                                                                            className="block px-3 py-1 text-xs text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 rounded"
+                                                                        >
+                                                                            • {sub.name}
+                                                                        </Link>
+                                                                    ))}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
+
+                                    {/* Direct links */}
+                                    <Link href="/anuncios" className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
+                                        📢 Publicidad
+                                    </Link>
+                                    <Link href="/clasificados" className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
+                                        🛒 Clasificados
+                                    </Link>
                                 </div>
                             )}
                         </div>
