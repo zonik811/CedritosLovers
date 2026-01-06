@@ -5,18 +5,19 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
 import { Query, ID } from 'appwrite';
-import type { VendorRequest, VendorStatus, News, Event, Vendor, SeniorActivity, Advertisement, Rental, Classified } from '@/lib/types';
+import type { VendorRequest, VendorStatus, News, Event, Vendor, SeniorActivity, Advertisement, Rental, Classified, Job } from '@/lib/types';
 import { getAllVendors, deleteVendor, toggleVendorStatus, getAllSeniorActivities, deleteSeniorActivity, updateVendor, createSeniorActivity, updateSeniorActivity } from '@/lib/api';
 import { getPendingAdvertisements, approveAdvertisement, rejectAdvertisement, getAllAdvertisements } from '@/lib/advertisements-api';
 import { getPendingRentals, approveRental, rejectRental } from '@/lib/rentals-api';
 import { getPendingClassifieds, approveClassified, rejectClassified } from '@/lib/classifieds-api';
-import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar, Users, Megaphone, Home, ShoppingBag } from 'lucide-react';
+import { getPendingJobs, approveJob, rejectJob } from '@/lib/jobs-api';
+import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar, Users, Megaphone, Home, ShoppingBag, Briefcase } from 'lucide-react';
 import NewsFormModal from '@/components/NewsFormModal';
 import EventFormModal from '@/components/EventFormModal';
 import VendorEditModal from '@/components/VendorEditModal';
 import SeniorActivityFormModal from '@/components/SeniorActivityFormModal';
 
-type TabType = 'requests' | 'vendors' | 'news' | 'events' | 'senior' | 'ads' | 'rentals' | 'classifieds';
+type TabType = 'requests' | 'vendors' | 'news' | 'events' | 'senior' | 'ads' | 'rentals' | 'classifieds' | 'jobs';
 type SeniorSubTab = 'activities' | 'services';
 
 export default function AdminDashboard() {
@@ -49,6 +50,9 @@ export default function AdminDashboard() {
 
     // Classifieds state
     const [pendingClassifieds, setPendingClassifieds] = useState<Classified[]>([]);
+
+    // Jobs state
+    const [pendingJobs, setPendingJobs] = useState<Job[]>([]);
 
     useEffect(() => {
         if (!authLoading && !user) {
@@ -504,6 +508,41 @@ export default function AdminDashboard() {
         }
     }
 
+    // Job functions
+    async function loadJobs() {
+        const jobs = await getPendingJobs();
+        setPendingJobs(jobs);
+    }
+
+    async function handleApproveJob(jobId: string) {
+        if (!user) return;
+        setProcessingId(jobId);
+        try {
+            await approveJob(jobId, user.$id);
+            await loadJobs();
+        } catch (error) {
+            console.error('Error approving job:', error);
+            alert('Error al aprobar el empleo');
+        } finally {
+            setProcessingId(null);
+        }
+    }
+
+    async function handleRejectJob(jobId: string) {
+        if (!user) return;
+        if (!confirm('¿Estás seguro de rechazar este empleo?')) return;
+        setProcessingId(jobId);
+        try {
+            await rejectJob(jobId, user.$id);
+            await loadJobs();
+        } catch (error) {
+            console.error('Error rejecting job:', error);
+            alert('Error al rechazar el empleo');
+        } finally {
+            setProcessingId(null);
+        }
+    }
+
     if (authLoading || loading || !userRole) {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -668,6 +707,26 @@ export default function AdminDashboard() {
                                     {pendingClassifieds.length > 0 && (
                                         <span className="bg-purple-500 text-white text-xs px-2 py-1 rounded-full">
                                             {pendingClassifieds.length}
+                                        </span>
+                                    )}
+                                </div>
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setActiveTab('jobs');
+                                    loadJobs();
+                                }}
+                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'jobs'
+                                    ? 'border-teal-600 text-teal-600'
+                                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <Briefcase size={20} />
+                                    Empleos
+                                    {pendingJobs.length > 0 && (
+                                        <span className="bg-teal-500 text-white text-xs px-2 py-1 rounded-full">
+                                            {pendingJobs.length}
                                         </span>
                                     )}
                                 </div>
@@ -1362,6 +1421,80 @@ export default function AdminDashboard() {
                                             <button
                                                 onClick={() => handleRejectClassified(item.$id)}
                                                 disabled={processingId === item.$id}
+                                                className="flex-1 px-2 py-1.5 bg-red-600 text-white rounded text-xs hover:bg-red-700 flex items-center justify-center gap-1 disabled:opacity-50"
+                                            >
+                                                <XCircle size={12} />
+                                                Rechazar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Jobs Tab */}
+            {activeTab === 'jobs' && (
+                <div className="space-y-4">
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-2xl font-bold text-gray-900">
+                            Solicitudes de Empleos
+                        </h2>
+                    </div>
+
+                    {pendingJobs.length === 0 ? (
+                        <div className="bg-white rounded-lg p-12 text-center shadow-lg">
+                            <CheckCircle className="text-green-500 mx-auto mb-4" size={64} />
+                            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                                No hay solicitudes pendientes
+                            </h3>
+                            <p className="text-gray-600">Todos los empleos han sido procesados</p>
+                        </div>
+                    ) : (
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {pendingJobs.map((job) => (
+                                <div key={job.$id} className="bg-white rounded-lg shadow-lg overflow-hidden">
+                                    <div className="p-5 border-b border-gray-100">
+                                        <div className="flex items-center gap-3 mb-2">
+                                            {job.vendorImage ? (
+                                                <img src={job.vendorImage} alt={job.vendorName} className="w-10 h-10 rounded-full object-cover" />
+                                            ) : (
+                                                <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center">
+                                                    <Briefcase className="text-teal-600" size={20} />
+                                                </div>
+                                            )}
+                                            <div>
+                                                <p className="font-semibold text-gray-900 text-sm">{job.vendorName}</p>
+                                                <span className="text-xs px-2 py-0.5 bg-teal-100 text-teal-700 rounded-full">
+                                                    {job.jobType === 'full_time' ? '⏰ Completo' :
+                                                        job.jobType === 'part_time' ? '🕐 Medio' :
+                                                            job.jobType === 'freelance' ? '💻 Freelance' :
+                                                                job.jobType === 'temporary' ? '📅 Temporal' : '🎓 Pasantía'}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <h3 className="text-md font-bold text-gray-900 line-clamp-1">{job.title}</h3>
+                                    </div>
+                                    <div className="p-4">
+                                        <p className="text-gray-500 text-xs line-clamp-2 mb-2">{job.description}</p>
+                                        <div className="flex justify-between text-xs text-gray-500 mb-3">
+                                            {job.salary && <span><strong>Salario:</strong> {job.salary}</span>}
+                                            <span><strong>Pub:</strong> ${job.publicationPrice.toLocaleString()}</span>
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <button
+                                                onClick={() => handleApproveJob(job.$id)}
+                                                disabled={processingId === job.$id}
+                                                className="flex-1 px-2 py-1.5 bg-emerald-600 text-white rounded text-xs hover:bg-emerald-700 flex items-center justify-center gap-1 disabled:opacity-50"
+                                            >
+                                                {processingId === job.$id ? <Loader2 className="animate-spin" size={12} /> : <CheckCircle size={12} />}
+                                                Aprobar
+                                            </button>
+                                            <button
+                                                onClick={() => handleRejectJob(job.$id)}
+                                                disabled={processingId === job.$id}
                                                 className="flex-1 px-2 py-1.5 bg-red-600 text-white rounded text-xs hover:bg-red-700 flex items-center justify-center gap-1 disabled:opacity-50"
                                             >
                                                 <XCircle size={12} />

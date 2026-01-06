@@ -291,3 +291,46 @@ export interface Classified {
     $createdAt: string;
     $updatedAt: string;
 }
+
+// Jobs
+export type JobType = 'full_time' | 'part_time' | 'freelance' | 'temporary' | 'internship';
+export type JobStatus = 'pending' | 'approved' | 'rejected' | 'expired';
+
+export const JOB_TYPES = {
+    full_time: { name: 'Tiempo completo', icon: '⏰' },
+    part_time: { name: 'Medio tiempo', icon: '🕐' },
+    freelance: { name: 'Freelance', icon: '💻' },
+    temporary: { name: 'Temporal', icon: '📅' },
+    internship: { name: 'Pasantía', icon: '🎓' },
+} as const;
+
+export const JOB_PLANS = {
+    basic: { name: 'Básico', days: 7, price: 8000 },
+    standard: { name: 'Estándar', days: 15, price: 12000 },
+    premium: { name: 'Premium', days: 30, price: 20000 },
+} as const;
+
+export interface Job {
+    $id: string;
+    vendorId: string;
+    vendorName: string;
+    vendorImage?: string;
+    title: string;
+    description: string;
+    jobType: JobType;
+    salary?: string;
+    location?: string;
+    requirements?: string;
+    contactPhone: string;
+    contactEmail?: string;
+    planType: AdPlanType;
+    planDays: number;
+    publicationPrice: number;
+    status: JobStatus;
+    startDate?: string;
+    endDate?: string;
+    requestedAt: string;
+    approvedBy?: string;
+    $createdAt: string;
+    $updatedAt: string;
+}

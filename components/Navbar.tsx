@@ -277,6 +277,15 @@ export default function Navbar() {
                                         <Heart size={16} className={pathname === '/favoritos' ? 'fill-red-500' : ''} />
                                         Favoritos
                                     </Link>
+                                    <Link
+                                        href="/empleos"
+                                        className={`px-4 py-2 font-medium transition-colors ${pathname === '/empleos'
+                                            ? 'text-teal-600'
+                                            : 'text-gray-700 hover:text-teal-600'
+                                            }`}
+                                    >
+                                        💼 Empleos
+                                    </Link>
                                     <span className="text-sm text-gray-700 dark:text-gray-300">
                                         Hola, <span className="font-semibold">{user.name}</span>
                                     </span>
@@ -491,6 +500,13 @@ export default function Navbar() {
                                         className="flex items-center gap-2 w-full px-4 py-2 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition-colors font-medium"
                                     >
                                         🛒 Clasificados
+                                    </Link>
+                                    <Link
+                                        href="/empleos"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="flex items-center gap-2 w-full px-4 py-2 bg-teal-50 text-teal-600 rounded-lg hover:bg-teal-100 transition-colors font-medium"
+                                    >
+                                        💼 Empleos
                                     </Link>
                                     <Link
                                         href="/favoritos"
