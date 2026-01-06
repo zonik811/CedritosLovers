@@ -240,6 +240,12 @@ export default function Navbar() {
                                     <Link href="/adulto-mayor" className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
                                         👴 Adulto Mayor
                                     </Link>
+                                    <Link href="/mascotas" className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
+                                        🐾 Mascotas
+                                    </Link>
+                                    <Link href="/mamas" className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
+                                        💕 Mamás
+                                    </Link>
                                     <Link href="/gamer-zone" className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
                                         🎮 Gamer Zone
                                     </Link>
@@ -390,6 +396,8 @@ export default function Navbar() {
                                     <Link href="/eventos" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-600 hover:text-emerald-600">🎉 Eventos</Link>
                                     <Link href="/noticias" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-600 hover:text-emerald-600">📰 Noticias</Link>
                                     <Link href="/adulto-mayor" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-600 hover:text-emerald-600">👴 Adulto Mayor</Link>
+                                    <Link href="/mascotas" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-600 hover:text-emerald-600">🐾 Mascotas</Link>
+                                    <Link href="/mamas" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-600 hover:text-emerald-600">💕 Mamás</Link>
                                     <Link href="/gamer-zone" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-600 hover:text-emerald-600">🎮 Gamer Zone</Link>
                                 </div>
                             )}
