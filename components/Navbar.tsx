@@ -200,6 +200,24 @@ export default function Navbar() {
                                     <Link href="/tennis" className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
                                         🎾 Tennis
                                     </Link>
+                                    <Link href="/voleibol" className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
+                                        🏐 Voleibol
+                                    </Link>
+                                    <Link href="/running" className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
+                                        🏃 Running
+                                    </Link>
+                                    <Link href="/ciclismo" className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
+                                        🚴 Ciclismo
+                                    </Link>
+                                    <Link href="/disc-golf" className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
+                                        🥏 Disc Golf
+                                    </Link>
+                                    <Link href="/squash" className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
+                                        🎯 Squash
+                                    </Link>
+                                    <Link href="/roller" className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors">
+                                        🛼 Roller
+                                    </Link>
                                 </div>
                             )}
                         </div>
@@ -350,6 +368,12 @@ export default function Navbar() {
                                     <Link href="/futbol" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-600 hover:text-emerald-600">⚽ Fútbol</Link>
                                     <Link href="/baloncesto" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-600 hover:text-emerald-600">🏀 Baloncesto</Link>
                                     <Link href="/tennis" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-600 hover:text-emerald-600">🎾 Tennis</Link>
+                                    <Link href="/voleibol" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-600 hover:text-emerald-600">🏐 Voleibol</Link>
+                                    <Link href="/running" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-600 hover:text-emerald-600">🏃 Running</Link>
+                                    <Link href="/ciclismo" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-600 hover:text-emerald-600">🚴 Ciclismo</Link>
+                                    <Link href="/disc-golf" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-600 hover:text-emerald-600">🥏 Disc Golf</Link>
+                                    <Link href="/squash" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-600 hover:text-emerald-600">🎯 Squash</Link>
+                                    <Link href="/roller" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-gray-600 hover:text-emerald-600">🛼 Roller</Link>
                                 </div>
                             )}
                         </div>
