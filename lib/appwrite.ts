@@ -32,6 +32,8 @@ export const COLLECTION_IDS = {
     RENTALS: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_RENTALS || 'rentals',
     CLASSIFIEDS: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_CLASSIFIEDS || 'classifieds',
     JOBS: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_JOBS || 'jobs',
+    DRIVERS: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_DRIVERS || 'drivers',
+    SHARED_RIDES: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_SHARED_RIDES || 'shared_rides',
 };
 
 export const BUCKET_ID = process.env.NEXT_PUBLIC_APPWRITE_BUCKET_IMAGES || 'vendor-images';

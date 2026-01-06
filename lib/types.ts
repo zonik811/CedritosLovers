@@ -334,3 +334,45 @@ export interface Job {
     $createdAt: string;
     $updatedAt: string;
 }
+
+// Shared Rides / Carro Compartido
+export type DriverStatus = 'pending' | 'approved' | 'rejected';
+export type RideStatus = 'active' | 'full' | 'completed' | 'cancelled';
+
+export interface Driver {
+    $id: string;
+    userId: string;
+    userName: string;
+    phone: string;
+    vehiclePlate: string;
+    vehicleModel: string;
+    vehicleColor: string;
+    totalSeats: number;
+    regularSchedule?: string;
+    status: DriverStatus;
+    approvedBy?: string;
+    requestedAt: string;
+    $createdAt: string;
+    $updatedAt: string;
+}
+
+export interface SharedRide {
+    $id: string;
+    driverId: string;
+    driverName: string;
+    driverPhone: string;
+    vehiclePlate: string;
+    vehicleModel: string;
+    vehicleColor: string;
+    date: string;
+    departureTime: string;
+    returnTime?: string;
+    route: string;
+    totalSeats: number;
+    availableSeats: number;
+    reservations: string[];
+    status: RideStatus;
+    createdAt: string;
+    $createdAt: string;
+    $updatedAt: string;
+}

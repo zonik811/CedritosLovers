@@ -5,19 +5,20 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { databases, DATABASE_ID, COLLECTION_IDS } from '@/lib/appwrite';
 import { Query, ID } from 'appwrite';
-import type { VendorRequest, VendorStatus, News, Event, Vendor, SeniorActivity, Advertisement, Rental, Classified, Job } from '@/lib/types';
+import type { VendorRequest, VendorStatus, News, Event, Vendor, SeniorActivity, Advertisement, Rental, Classified, Job, Driver } from '@/lib/types';
 import { getAllVendors, deleteVendor, toggleVendorStatus, getAllSeniorActivities, deleteSeniorActivity, updateVendor, createSeniorActivity, updateSeniorActivity } from '@/lib/api';
 import { getPendingAdvertisements, approveAdvertisement, rejectAdvertisement, getAllAdvertisements } from '@/lib/advertisements-api';
 import { getPendingRentals, approveRental, rejectRental } from '@/lib/rentals-api';
 import { getPendingClassifieds, approveClassified, rejectClassified } from '@/lib/classifieds-api';
 import { getPendingJobs, approveJob, rejectJob } from '@/lib/jobs-api';
-import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar, Users, Megaphone, Home, ShoppingBag, Briefcase } from 'lucide-react';
+import { getPendingDrivers, approveDriver, rejectDriver } from '@/lib/shared-rides-api';
+import { Loader2, CheckCircle, XCircle, Clock, Store, Newspaper, Pencil, Trash2, Plus, Calendar, Users, Megaphone, Home, ShoppingBag, Briefcase, Car } from 'lucide-react';
 import NewsFormModal from '@/components/NewsFormModal';
 import EventFormModal from '@/components/EventFormModal';
 import VendorEditModal from '@/components/VendorEditModal';
 import SeniorActivityFormModal from '@/components/SeniorActivityFormModal';
 
-type TabType = 'requests' | 'vendors' | 'news' | 'events' | 'senior' | 'ads' | 'rentals' | 'classifieds' | 'jobs';
+type TabType = 'requests' | 'vendors' | 'news' | 'events' | 'senior' | 'ads' | 'rentals' | 'classifieds' | 'jobs' | 'drivers';
 type SeniorSubTab = 'activities' | 'services';
 
 export default function AdminDashboard() {
@@ -53,6 +54,9 @@ export default function AdminDashboard() {
 
     // Jobs state
     const [pendingJobs, setPendingJobs] = useState<Job[]>([]);
+
+    // Drivers state
+    const [pendingDrivers, setPendingDrivers] = useState<Driver[]>([]);
 
     useEffect(() => {
         if (!authLoading && !user) {
