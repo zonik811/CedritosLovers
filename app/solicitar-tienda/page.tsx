@@ -23,6 +23,7 @@ export default function SolicitarTiendaPage() {
         description: '',
         contactType: 'whatsapp' as 'whatsapp' | 'digital_catalog',
         whatsappNumber: '',
+        catalogUrl: '',
         email: '',
     });
 
@@ -137,6 +138,12 @@ export default function SolicitarTiendaPage() {
             newErrors.whatsappNumber = 'El número de WhatsApp es requerido';
         }
 
+        if (formData.contactType === 'digital_catalog' && !formData.catalogUrl?.trim()) {
+            newErrors.catalogUrl = 'El enlace del catálogo es requerido';
+        } else if (formData.contactType === 'digital_catalog' && formData.catalogUrl && !/^https?:\/\/.+/.test(formData.catalogUrl)) {
+            newErrors.catalogUrl = 'Ingresa una URL válida (ej: https://...)';
+        }
+
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
@@ -178,6 +185,7 @@ export default function SolicitarTiendaPage() {
                 description: formData.description,
                 contactType: formData.contactType,
                 whatsappNumber: formData.whatsappNumber || undefined,
+                catalogUrl: formData.catalogUrl || undefined,
                 email: formData.email,
                 logo: logoUrl || undefined,
                 coverImage: coverUrl || undefined,
@@ -267,6 +275,7 @@ export default function SolicitarTiendaPage() {
                                     description: '',
                                     contactType: 'whatsapp',
                                     whatsappNumber: '',
+                                    catalogUrl: '',
                                     email: '',
                                 });
                             }}
@@ -581,6 +590,35 @@ export default function SolicitarTiendaPage() {
                                 {errors.whatsappNumber && (
                                     <p className="mt-1 text-sm text-red-600">
                                         {errors.whatsappNumber}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Catalog URL */}
+                        {formData.contactType === 'digital_catalog' && (
+                            <div>
+                                <label
+                                    htmlFor="catalogUrl"
+                                    className="block text-sm font-semibold text-gray-900 mb-2"
+                                >
+                                    Enlace del Catálogo *
+                                </label>
+                                <input
+                                    type="url"
+                                    id="catalogUrl"
+                                    name="catalogUrl"
+                                    value={formData.catalogUrl}
+                                    onChange={handleChange}
+                                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-black font-medium placeholder:text-gray-500 ${errors.catalogUrl
+                                        ? 'border-red-500'
+                                        : 'border-gray-300'
+                                        }`}
+                                    placeholder="https://instagram.com/mi-tienda o https://drive.google.com/..."
+                                />
+                                {errors.catalogUrl && (
+                                    <p className="mt-1 text-sm text-red-600">
+                                        {errors.catalogUrl}
                                     </p>
                                 )}
                             </div>

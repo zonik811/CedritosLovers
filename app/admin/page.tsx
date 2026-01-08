@@ -606,9 +606,12 @@ export default function AdminDashboard() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 py-12 px-4">
-            <div className="max-w-7xl mx-auto">
-                <h1 className="text-3xl font-bold text-gray-900 mb-8">Panel de Administración</h1>
+        <div className="min-h-screen bg-gray-50 flex">
+            {/* Sidebar */}
+            <div className="w-64 bg-white shadow-lg min-h-screen">
+                <div className="p-6 border-b border-gray-200">
+                    <h1 className="text-2xl font-bold text-gray-900">Admin</h1>
+                </div>
 
                 {/* Tabs */}
                 <div className="bg-white rounded-lg shadow mb-6">
