@@ -17,13 +17,14 @@ import NewsFormModal from '@/components/NewsFormModal';
 import EventFormModal from '@/components/EventFormModal';
 import VendorEditModal from '@/components/VendorEditModal';
 import SeniorActivityFormModal from '@/components/SeniorActivityFormModal';
+import AdminSidebar from '@/components/admin/AdminSidebar';
 
 type TabType = 'requests' | 'vendors' | 'news' | 'events' | 'senior' | 'ads' | 'rentals' | 'classifieds' | 'jobs' | 'drivers';
 type SeniorSubTab = 'activities' | 'services';
 
 export default function AdminDashboard() {
     const router = useRouter();
-    const { user, loading: authLoading } = useAuth();
+    const { user, loading: authLoading, logout } = useAuth();
     const [activeTab, setActiveTab] = useState<TabType>('requests');
     const [requests, setRequests] = useState<VendorRequest[]>([]);
     const [vendors, setVendors] = useState<Vendor[]>([]);
@@ -607,199 +608,27 @@ export default function AdminDashboard() {
 
     return (
         <div className="min-h-screen bg-gray-50 flex">
-            {/* Sidebar */}
-            <div className="w-64 bg-white shadow-lg min-h-screen">
-                <div className="p-6 border-b border-gray-200">
-                    <h1 className="text-2xl font-bold text-gray-900">Admin</h1>
-                </div>
-            </div>
+            {/* Modular Sidebar */}
+            <AdminSidebar
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                stats={{
+                    requests: requests.length,
+                    vendors: vendors.length,
+                    news: news.length,
+                    events: events.length,
+                    senior: seniorActivities.length,
+                    ads: pendingAds.length,
+                    rentals: pendingRentals.length,
+                    classifieds: pendingClassifieds.length,
+                    jobs: pendingJobs.length,
+                    drivers: pendingDrivers.length
+                }}
+                onLogout={logout}
+            />
 
-            {/* Main Content */}
-            <div className="flex-1 p-8">
-
-                {/* Tabs */}
-                <div className="bg-white rounded-lg shadow mb-6">
-                    <div className="border-b border-gray-200 overflow-x-auto">
-                        <div className="flex flex-wrap lg:flex-nowrap min-w-max lg:min-w-0">
-                            {userRole === 'admin' && (
-                                <>
-                                    <button
-                                        onClick={() => setActiveTab('requests')}
-                                        className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'requests'
-                                            ? 'border-emerald-600 text-emerald-600'
-                                            : 'border-transparent text-gray-600 hover:text-gray-900'
-                                            }`}
-                                    >
-                                        <div className="flex items-center gap-2">
-                                            <Store size={20} />
-                                            Solicitudes de Vendedores
-                                            {requests.length > 0 && (
-                                                <span className="bg-emerald-600 text-white text-xs px-2 py-1 rounded-full">
-                                                    {requests.length}
-                                                </span>
-                                            )}
-                                        </div>
-                                    </button>
-                                    <button
-                                        onClick={() => setActiveTab('vendors')}
-                                        className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'vendors'
-                                            ? 'border-emerald-600 text-emerald-600'
-                                            : 'border-transparent text-gray-600 hover:text-gray-900'
-                                            }`}
-                                    >
-                                        <div className="flex items-center gap-2">
-                                            <Store size={20} />
-                                            Vendedores
-                                            <span className="text-xs text-gray-500">({vendors.length})</span>
-                                        </div>
-                                    </button>
-                                    <button
-                                        onClick={() => setActiveTab('news')}
-                                        className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'news'
-                                            ? 'border-emerald-600 text-emerald-600'
-                                            : 'border-transparent text-gray-600 hover:text-gray-900'
-                                            }`}
-                                    >
-                                        <div className="flex items-center gap-2">
-                                            <Newspaper size={20} />
-                                            Noticias
-                                            <span className="text-xs text-gray-500">({news.length})</span>
-                                        </div>
-                                    </button>
-                                    <button
-                                        onClick={() => setActiveTab('events')}
-                                        className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'events'
-                                            ? 'border-emerald-600 text-emerald-600'
-                                            : 'border-transparent text-gray-600 hover:text-gray-900'
-                                            }`}
-                                    >
-                                        <div className="flex items-center gap-2">
-                                            <Calendar size={20} />
-                                            Eventos
-                                            <span className="text-xs text-gray-500">({events.length})</span>
-                                        </div>
-                                    </button>
-                                </>
-                            )}
-                            <button
-                                onClick={() => {
-                                    setActiveTab('senior');
-                                    loadSeniorActivities();
-                                }}
-                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'senior'
-                                    ? 'border-emerald-600 text-emerald-600'
-                                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-2">
-                                    <Users size={20} />
-                                    Adulto Mayor
-                                    <span className="text-xs text-gray-500">({seniorActivities.length})</span>
-                                </div>
-                            </button>
-                            <button
-                                onClick={() => {
-                                    setActiveTab('ads');
-                                    loadAds();
-                                }}
-                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'ads'
-                                    ? 'border-amber-600 text-amber-600'
-                                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-2">
-                                    <Megaphone size={20} />
-                                    Publicidad
-                                    {pendingAds.length > 0 && (
-                                        <span className="bg-amber-500 text-white text-xs px-2 py-1 rounded-full">
-                                            {pendingAds.length}
-                                        </span>
-                                    )}
-                                </div>
-                            </button>
-                            <button
-                                onClick={() => {
-                                    setActiveTab('rentals');
-                                    loadRentals();
-                                }}
-                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'rentals'
-                                    ? 'border-blue-600 text-blue-600'
-                                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-2">
-                                    <Home size={20} />
-                                    Arriendos
-                                    {pendingRentals.length > 0 && (
-                                        <span className="bg-blue-500 text-white text-xs px-2 py-1 rounded-full">
-                                            {pendingRentals.length}
-                                        </span>
-                                    )}
-                                </div>
-                            </button>
-                            <button
-                                onClick={() => {
-                                    setActiveTab('classifieds');
-                                    loadClassifieds();
-                                }}
-                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'classifieds'
-                                    ? 'border-purple-600 text-purple-600'
-                                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-2">
-                                    <ShoppingBag size={20} />
-                                    Clasificados
-                                    {pendingClassifieds.length > 0 && (
-                                        <span className="bg-purple-500 text-white text-xs px-2 py-1 rounded-full">
-                                            {pendingClassifieds.length}
-                                        </span>
-                                    )}
-                                </div>
-                            </button>
-                            <button
-                                onClick={() => {
-                                    setActiveTab('jobs');
-                                    loadJobs();
-                                }}
-                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'jobs'
-                                    ? 'border-teal-600 text-teal-600'
-                                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-2">
-                                    <Briefcase size={20} />
-                                    Empleos
-                                    {pendingJobs.length > 0 && (
-                                        <span className="bg-teal-500 text-white text-xs px-2 py-1 rounded-full">
-                                            {pendingJobs.length}
-                                        </span>
-                                    )}
-                                </div>
-                            </button>
-                            <button
-                                onClick={() => {
-                                    setActiveTab('drivers');
-                                    loadDrivers();
-                                }}
-                                className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === 'drivers'
-                                    ? 'border-blue-600 text-blue-600'
-                                    : 'border-transparent text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-2">
-                                    <Car size={20} />
-                                    Conductores
-                                    {pendingDrivers.length > 0 && (
-                                        <span className="bg-blue-500 text-white text-xs px-2 py-1 rounded-full">
-                                            {pendingDrivers.length}
-                                        </span>
-                                    )}
-                                </div>
-                            </button>
-                        </div>
-                    </div>
-                </div>
+            {/* Main Content - Added ml-64 to account for fixed sidebar */}
+            <div className="flex-1 p-8 ml-64">
 
                 {/* Vendor Requests Tab */}
                 {activeTab === 'requests' && (
