@@ -66,7 +66,7 @@ export default function PWAInstallPrompt() {
                     </div>
                     <div className="flex-1">
                         <h3 className="font-bold text-white text-lg">
-                            Instalar Novaterra Catalog
+                            Instalar Comunidad Cedritos
                         </h3>
                         <p className="text-emerald-100 text-sm">
                             Accede más rápido desde tu pantalla de inicio

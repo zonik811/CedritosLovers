@@ -8,7 +8,7 @@ export default function CiclismoPage() {
                 emoji: '🚴',
                 color: 'indigo',
                 gradient: 'from-indigo-600 to-blue-600',
-                description: 'Rutas de ciclismo, rodadas grupales y eventos. Pedalea con la comunidad ciclista de Novaterra.',
+                description: 'Rutas de ciclismo, rodadas grupales y eventos. Pedalea con la comunidad ciclista de Cedritos.',
             }}
         />
     );

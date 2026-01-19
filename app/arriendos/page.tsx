@@ -45,7 +45,7 @@ export default function ArriendosPage() {
             <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 text-white py-16">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4">
-                        🏠 Arriendos en Novaterra
+                        🏠 Arriendos en Cedritos
                     </h1>
                     <p className="text-xl text-blue-100 max-w-2xl mx-auto mb-8">
                         Encuentra casas, apartamentos, parqueaderos y bodegas en arriendo dentro de nuestra comunidad
@@ -68,8 +68,8 @@ export default function ArriendosPage() {
                         <button
                             onClick={() => setFilter('all')}
                             className={`px-4 py-2 rounded-full font-medium whitespace-nowrap transition-colors ${filter === 'all'
-                                    ? 'bg-blue-600 text-white'
-                                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                                 }`}
                         >
                             Todos
@@ -79,8 +79,8 @@ export default function ArriendosPage() {
                                 key={type}
                                 onClick={() => setFilter(type)}
                                 className={`flex items-center gap-2 px-4 py-2 rounded-full font-medium whitespace-nowrap transition-colors ${filter === type
-                                        ? 'bg-blue-600 text-white'
-                                        : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                                    ? 'bg-blue-600 text-white'
+                                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                                     }`}
                             >
                                 {typeIcons[type]}

@@ -53,7 +53,7 @@ export default function NewsPage() {
                         Noticias de la Comunidad
                     </h1>
                     <p className="text-gray-600 text-lg">
-                        Mantente informado sobre lo que pasa en Novaterra
+                        Mantente informado sobre lo que pasa en Cedritos
                     </p>
                 </div>
 

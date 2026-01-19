@@ -306,7 +306,7 @@ export default function SolicitarTiendaPage() {
                         <Store className="mb-4" size={48} />
                         <h1 className="text-4xl font-bold mb-3">Solicita tu Tienda</h1>
                         <p className="text-xl text-emerald-100">
-                            ¿Eres emprendedor de Novaterra? Únete a nuestro catálogo y llega a
+                            ¿Eres emprendedor de Cedritos? Únete a nuestro catálogo y llega a
                             más clientes.
                         </p>
                     </div>

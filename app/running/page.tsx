@@ -8,7 +8,7 @@ export default function RunningPage() {
                 emoji: '🏃',
                 color: 'purple',
                 gradient: 'from-purple-600 to-pink-600',
-                description: 'Club de Running Novaterra. Entrenamientos grupales, carreras y desafíos mensuales.',
+                description: 'Club de Running Cedritos. Entrenamientos grupales, carreras y desafíos mensuales.',
             }}
         />
     );

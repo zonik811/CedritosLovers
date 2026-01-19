@@ -38,7 +38,7 @@ export default function ClasificadosPage() {
             <section className="bg-gradient-to-br from-purple-600 via-pink-600 to-rose-600 text-white py-16">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4">
-                        🛒 Clasificados Novaterra
+                        🛒 Clasificados Cedritos
                     </h1>
                     <p className="text-xl text-purple-100 max-w-2xl mx-auto mb-8">
                         Compra y vende artículos dentro de nuestra comunidad. Electrónicos, muebles, ropa y más.
@@ -61,8 +61,8 @@ export default function ClasificadosPage() {
                         <button
                             onClick={() => setFilter('all')}
                             className={`px-4 py-2 rounded-full font-medium whitespace-nowrap transition-colors ${filter === 'all'
-                                    ? 'bg-purple-600 text-white'
-                                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                                ? 'bg-purple-600 text-white'
+                                : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                                 }`}
                         >
                             Todos
@@ -72,8 +72,8 @@ export default function ClasificadosPage() {
                                 key={cat}
                                 onClick={() => setFilter(cat)}
                                 className={`flex items-center gap-2 px-4 py-2 rounded-full font-medium whitespace-nowrap transition-colors ${filter === cat
-                                        ? 'bg-purple-600 text-white'
-                                        : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                                    ? 'bg-purple-600 text-white'
+                                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                                     }`}
                             >
                                 <span>{CLASSIFIED_CATEGORIES[cat].icon}</span>

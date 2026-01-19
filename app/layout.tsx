@@ -11,15 +11,15 @@ import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Novaterra Catalog - Directorio de Emprendedores",
-  description: "Conecta con emprendedores locales de la comunidad Novaterra. Encuentra servicios, comidas, y más.",
+  title: "Comunidad Cedritos - Directorio de Emprendedores",
+  description: "Conecta con emprendedores locales de la Comunidad Cedritos. Encuentra servicios, comidas, y más.",
   manifest: "/manifest.json",
   themeColor: "#10b981",
   viewport: "width=device-width, initial-scale=1, maximum-scale=5",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Novaterra",
+    title: "Cedritos",
   },
 };
 

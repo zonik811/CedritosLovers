@@ -11,7 +11,7 @@ export default function HomePage() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32">
           <div className="text-center">
             <h1 className="text-4xl md:text-6xl font-bold mb-6 animate-fade-in drop-shadow-lg">
-              Bienvenido a <span className="text-yellow-300">Novaterra</span>
+              Bienvenido a <span className="text-yellow-300">Cedritos</span>
             </h1>
             <p className="text-xl md:text-2xl mb-8 text-emerald-100 max-w-3xl mx-auto">
               Conecta con emprendedores locales de tu comunidad. Encuentra servicios,
@@ -45,7 +45,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-              ¿Por qué elegir Novaterra Catalog?
+              ¿Por qué elegir Comunidad Cedritos?
             </h2>
             <p className="text-xl text-gray-600 dark:text-gray-400">
               Una plataforma gratuita diseñada para nuestra comunidad
@@ -85,7 +85,7 @@ export default function HomePage() {
                 100% Gratuito
               </h3>
               <p className="text-gray-600 dark:text-gray-400">
-                Sin costos ocultos. Una plataforma creada por y para la comunidad Novaterra.
+                Sin costos ocultos. Una plataforma creada por y para la Comunidad Cedritos.
               </p>
             </div>
           </div>
@@ -150,7 +150,7 @@ export default function HomePage() {
           </h2>
           <p className="text-xl mb-8 text-emerald-100">
             Únete a nuestra plataforma y conecta con cientos de clientes potenciales
-            en la comunidad Novaterra. ¡Es completamente gratis!
+            en la Comunidad Cedritos. ¡Es completamente gratis!
           </p>
           <Link
             href="/solicitar-tienda"

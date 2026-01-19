@@ -35,7 +35,7 @@ export default function MamasPage() {
     const handleJoinWhatsApp = () => {
         const phone = '3001234567';
         const stageText = stage ? stages.find(s => s.id === stage)?.name : 'Maternidad';
-        const message = encodeURIComponent(`Hola! Quiero unirme al grupo de mamás de Novaterra 💕 - Etapa: ${stageText}`);
+        const message = encodeURIComponent(`Hola! Quiero unirme al grupo de mamás de Cedritos 💕 - Etapa: ${stageText}`);
         window.open(`https://wa.me/57${phone}?text=${message}`, '_blank');
     };
 
@@ -55,7 +55,7 @@ export default function MamasPage() {
                         Comunidad de Mamás
                     </h1>
                     <p className="text-xl md:text-2xl text-pink-100 max-w-2xl mx-auto mb-8">
-                        Un espacio de apoyo, tips y conexión para mamás de Novaterra
+                        Un espacio de apoyo, tips y conexión para mamás de Cedritos
                     </p>
                     <div className="inline-block px-6 py-3 bg-white/20 backdrop-blur-sm rounded-full text-lg font-semibold">
                         👩‍👧‍👦 Red de Apoyo y Amor 💝
@@ -86,7 +86,7 @@ export default function MamasPage() {
                         Recursos para Mamás
                     </h2>
                     <p className="text-gray-600 text-center mb-12 max-w-2xl mx-auto">
-                        Todo lo que necesitas para tu viaje de maternidad en Novaterra
+                        Todo lo que necesitas para tu viaje de maternidad en Cedritos
                     </p>
 
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

@@ -53,7 +53,7 @@ export default function EventsPage() {
                         Eventos de la Comunidad
                     </h1>
                     <p className="text-gray-600 text-lg">
-                        Participa en las actividades de Novaterra
+                        Participa en las actividades de Cedritos
                     </p>
                 </div>
 

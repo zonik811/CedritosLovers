@@ -10,9 +10,9 @@ export default function Footer() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {/* About Section */}
                     <div>
-                        <h3 className="text-white font-bold text-lg mb-4">Novaterra Catalog</h3>
+                        <h3 className="text-white font-bold text-lg mb-4">Comunidad Cedritos</h3>
                         <p className="text-sm mb-4">
-                            Conectando a la comunidad Novaterra con emprendedores locales.
+                            Conectando a la Comunidad Cedritos con emprendedores locales.
                             Apoyamos el comercio local y facilitamos el acceso a servicios de calidad.
                         </p>
                         <div className="flex space-x-4">
@@ -66,7 +66,7 @@ export default function Footer() {
                         <ul className="space-y-3 text-sm">
                             <li className="flex items-start space-x-2">
                                 <MapPin size={18} className="mt-0.5 flex-shrink-0" />
-                                <span>Ciudadela Novaterra<br />Mosquera, Colombia</span>
+                                <span>Calle 140 # 13-09<br />Cedritos, Bogotá</span>
                             </li>
                             <li className="flex items-center space-x-2">
                                 <Mail size={18} className="flex-shrink-0" />
@@ -85,7 +85,7 @@ export default function Footer() {
                 </div>
 
                 <div className="border-t border-gray-800 mt-8 pt-8 text-center text-sm">
-                    <p>&copy; {currentYear} Novaterra Catalog. Todos los derechos reservados.</p>
+                    <p>&copy; {currentYear} Comunidad Cedritos. Todos los derechos reservados.</p>
                     <p className="mt-2 text-gray-500">
                         Desarrollado por{' '}
                         <a

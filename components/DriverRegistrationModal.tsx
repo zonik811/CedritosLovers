@@ -64,7 +64,7 @@ export default function DriverRegistrationModal({ onClose, onSuccess }: DriverRe
                         <form onSubmit={handleSubmit} className="p-6 space-y-4">
                             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800">
                                 <p className="font-semibold mb-1">📋 Proceso de Aprobación</p>
-                                <p>Un administrador revisará tu solicitud para verificar que eres residente de Novaterra y validar los datos de tu vehículo.</p>
+                                <p>Un administrador revisará tu solicitud para verificar que eres residente de Cedritos y validar los datos de tu vehículo.</p>
                             </div>
 
                             <div>

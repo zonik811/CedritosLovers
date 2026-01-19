@@ -1,7 +1,7 @@
 {
-    "name": "Novaterra Catalog",
-    "short_name": "Novaterra",
-    "description": "Catálogo de la comunidad Novaterra - Conecta con emprendedores locales",
+    "name": "Comunidad Cedritos",
+    "short_name": "Cedritos",
+    "description": "Catálogo de la Comunidad Cedritos - Conecta con emprendedores locales",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#ffffff",

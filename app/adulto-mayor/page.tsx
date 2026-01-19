@@ -105,7 +105,7 @@ export default function AdultoMayorPage() {
                     <Users className="mx-auto mb-6" size={64} />
                     <h1 className="text-5xl font-bold mb-4">Adulto Mayor</h1>
                     <p className="text-xl text-emerald-100 max-w-2xl mx-auto">
-                        Actividades, servicios y programas especiales para nuestra comunidad de adultos mayores en Novaterra
+                        Actividades, servicios y programas especiales para nuestra comunidad de adultos mayores en Cedritos
                     </p>
                 </div>
             </div>

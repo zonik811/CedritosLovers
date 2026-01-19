@@ -34,7 +34,7 @@ export default function MascotasPage() {
     const handleJoinWhatsApp = () => {
         const phone = '3001234567';
         const petText = petType ? petTypes.find(p => p.id === petType)?.name : 'Mascota';
-        const message = encodeURIComponent(`Hola! Quiero unirme al grupo de dueños de mascotas de Novaterra 🐾 - Mi mascota: ${petText}`);
+        const message = encodeURIComponent(`Hola! Quiero unirme al grupo de dueños de mascotas de Cedritos 🐾 - Mi mascota: ${petText}`);
         window.open(`https://wa.me/57${phone}?text=${message}`, '_blank');
     };
 
@@ -54,7 +54,7 @@ export default function MascotasPage() {
                         Cuidados & Tips para Mascotas
                     </h1>
                     <p className="text-xl md:text-2xl text-green-100 max-w-2xl mx-auto mb-8">
-                        Todo lo que necesitas para cuidar mejor a tu mejor amigo en Novaterra
+                        Todo lo que necesitas para cuidar mejor a tu mejor amigo en Cedritos
                     </p>
                     <div className="inline-block px-6 py-3 bg-white/20 backdrop-blur-sm rounded-full text-lg font-semibold">
                         🐕 Comunidad Pet-Friendly 🐱
@@ -85,7 +85,7 @@ export default function MascotasPage() {
                         Servicios para tu Mascota
                     </h2>
                     <p className="text-gray-600 text-center mb-12 max-w-2xl mx-auto">
-                        Encuentra todo lo que necesitas para el cuidado de tu mascota en Novaterra
+                        Encuentra todo lo que necesitas para el cuidado de tu mascota en Cedritos
                     </p>
 
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

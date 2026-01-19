@@ -37,7 +37,7 @@ export default function GamerZonePage() {
     const handleJoinWhatsApp = () => {
         const phone = '3001234567'; // Default number
         const platformText = selectedPlatform ? platforms.find(p => p.id === selectedPlatform)?.name : 'Gaming';
-        const message = encodeURIComponent(`Hola! Quiero unirme a Gamer Zone de Novaterra 🎮 - Plataforma: ${platformText}`);
+        const message = encodeURIComponent(`Hola! Quiero unirme a Gamer Zone de Cedritos 🎮 - Plataforma: ${platformText}`);
         window.open(`https://wa.me/57${phone}?text=${message}`, '_blank');
     };
 
@@ -58,11 +58,11 @@ export default function GamerZonePage() {
                         Gamer Zone
                     </h1>
                     <p className="text-xl md:text-2xl text-purple-200 max-w-2xl mx-auto mb-8">
-                        La comunidad gaming más grande de Novaterra. Torneos, eventos y diversión sin límites.
+                        La comunidad gaming más grande de Cedritos. Torneos, eventos y diversión sin límites.
                     </p>
                     <div className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 backdrop-blur-sm rounded-full text-lg font-semibold border border-white/20">
                         <Gamepad2 size={24} />
-                        <span>¡Próximamente en Novaterra!</span>
+                        <span>¡Próximamente en Cedritos!</span>
                     </div>
                 </div>
             </section>
@@ -103,7 +103,7 @@ export default function GamerZonePage() {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <h2 className="text-3xl font-bold text-center mb-4">¿Qué Incluye?</h2>
                     <p className="text-gray-400 text-center mb-12 max-w-2xl mx-auto">
-                        Todo lo que necesitas para conectar con otros gamers de Novaterra
+                        Todo lo que necesitas para conectar con otros gamers de Cedritos
                     </p>
 
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -132,7 +132,7 @@ export default function GamerZonePage() {
                                 ¡Únete a la Comunidad! 🎮
                             </h2>
                             <p className="text-gray-400 text-center mb-8">
-                                Sé de los primeros en unirte a Gamer Zone Novaterra
+                                Sé de los primeros en unirte a Gamer Zone Cedritos
                             </p>
 
                             <form onSubmit={handleSubmit} className="space-y-4">

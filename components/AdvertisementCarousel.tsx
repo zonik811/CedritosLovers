@@ -113,8 +113,8 @@ export default function AdvertisementCarousel() {
                             key={index}
                             onClick={() => setCurrentIndex(index)}
                             className={`w-2 h-2 rounded-full transition-all ${index === currentIndex
-                                    ? 'bg-emerald-500 w-6'
-                                    : 'bg-white/50 hover:bg-white/80'
+                                ? 'bg-emerald-500 w-6'
+                                : 'bg-white/50 hover:bg-white/80'
                                 }`}
                             aria-label={`Go to ad ${index + 1}`}
                         />

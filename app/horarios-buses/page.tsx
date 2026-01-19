@@ -49,7 +49,7 @@ export default function BusSchedulesPage() {
                         Horarios de Buses
                     </h1>
                     <p className="text-gray-600 text-lg">
-                        Consulta los horarios de transporte desde Novaterra
+                        Consulta los horarios de transporte desde Cedritos
                     </p>
                 </div>
 

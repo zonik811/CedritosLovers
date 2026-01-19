@@ -80,9 +80,9 @@ export default function Navbar() {
                     <div className="flex items-center">
                         <Link href="/" className="flex items-center space-x-2">
                             <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-lg flex items-center justify-center">
-                                <span className="text-white font-bold text-xl">N</span>
+                                <span className="text-white font-bold text-xl">C</span>
                             </div>
-                            <span className="font-bold text-xl text-gray-900">Novaterra</span>
+                            <span className="font-bold text-xl text-gray-900">Cedritos</span>
                         </Link>
                     </div>
 

@@ -1,6 +1,6 @@
-// Service Worker for Novaterra Catalog PWA
-const CACHE_NAME = 'novaterra-catalog-v1';
-const STATIC_CACHE = 'novaterra-static-v1';
+// Service Worker for Comunidad Cedritos PWA
+const CACHE_NAME = 'cedritos-catalog-v1';
+const STATIC_CACHE = 'cedritos-static-v1';
 
 // Assets to cache immediately
 const STATIC_ASSETS = [

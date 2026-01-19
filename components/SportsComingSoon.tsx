@@ -21,7 +21,7 @@ export default function SportsComingSoon({ sport }: SportsComingSoonProps) {
 
     const handleJoinWhatsApp = () => {
         const phone = sport.whatsappNumber || '3001234567'; // Default number
-        const message = encodeURIComponent(`Hola! Quiero unirme al grupo de ${sport.name} de Novaterra 🎯`);
+        const message = encodeURIComponent(`Hola! Quiero unirme al grupo de ${sport.name} de Cedritos 🎯`);
         window.open(`https://wa.me/57${phone}?text=${message}`, '_blank');
     };
 
@@ -53,7 +53,7 @@ export default function SportsComingSoon({ sport }: SportsComingSoonProps) {
                         {sport.description}
                     </p>
                     <div className="inline-block px-6 py-3 bg-white/20 backdrop-blur-sm rounded-full text-lg font-semibold">
-                        🚧 Próximamente en Novaterra
+                        🚧 Próximamente en Cedritos
                     </div>
                 </div>
             </section>
@@ -65,7 +65,7 @@ export default function SportsComingSoon({ sport }: SportsComingSoonProps) {
                         ¿Qué Vendrá?
                     </h2>
                     <p className="text-gray-600 text-center mb-12 max-w-2xl mx-auto">
-                        Estamos construyendo una plataforma completa para la comunidad de {sport.name} en Novaterra
+                        Estamos construyendo una plataforma completa para la comunidad de {sport.name} en Cedritos
                     </p>
 
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

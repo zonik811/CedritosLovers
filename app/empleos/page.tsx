@@ -66,7 +66,7 @@ export default function EmpleosPage() {
             <section className="bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-600 text-white py-16">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4">
-                        💼 Empleos en Novaterra
+                        💼 Empleos en Cedritos
                     </h1>
                     <p className="text-xl text-emerald-100 max-w-2xl mx-auto mb-8">
                         Encuentra oportunidades de trabajo en negocios de nuestra comunidad
@@ -94,8 +94,8 @@ export default function EmpleosPage() {
                         <button
                             onClick={() => setFilter('all')}
                             className={`px-4 py-2 rounded-full font-medium whitespace-nowrap transition-colors ${filter === 'all'
-                                    ? 'bg-emerald-600 text-white'
-                                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
                                 }`}
                         >
                             Todos
@@ -105,8 +105,8 @@ export default function EmpleosPage() {
                                 key={type}
                                 onClick={() => setFilter(type)}
                                 className={`flex items-center gap-2 px-4 py-2 rounded-full font-medium whitespace-nowrap transition-colors ${filter === type
-                                        ? 'bg-emerald-600 text-white'
-                                        : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
                                     }`}
                             >
                                 <span>{JOB_TYPES[type].icon}</span>

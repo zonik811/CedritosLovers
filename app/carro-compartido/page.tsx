@@ -72,7 +72,7 @@ export default function CarroCompartidoPage() {
                         🚗 Carro Compartido
                     </h1>
                     <p className="text-xl text-blue-100 max-w-2xl mx-auto mb-8">
-                        Comparte tu viaje con vecinos de Novaterra. ¡Ahorra dinero y ayuda al medio ambiente!
+                        Comparte tu viaje con vecinos de Cedritos. ¡Ahorra dinero y ayuda al medio ambiente!
                     </p>
                     <button
                         onClick={handlePublishClick}
@@ -108,7 +108,7 @@ export default function CarroCompartidoPage() {
                             </div>
                             <div>
                                 <h3 className="font-bold text-gray-900">Comunidad Segura</h3>
-                                <p className="text-sm text-gray-600">Solo residentes de Novaterra</p>
+                                <p className="text-sm text-gray-600">Solo residentes de Cedritos</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-4 p-4 bg-purple-50 rounded-lg">

@@ -8,7 +8,7 @@ export default function BaloncestoPage() {
                 emoji: '🏀',
                 color: 'orange',
                 gradient: 'from-orange-600 to-red-600',
-                description: 'Cancha de baloncesto, torneos 3x3 y 5x5. Vive la pasión del básquet en Novaterra.',
+                description: 'Cancha de baloncesto, torneos 3x3 y 5x5. Vive la pasión del básquet en Cedritos.',
             }}
         />
     );

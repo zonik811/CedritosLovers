@@ -612,6 +612,10 @@ export default function AdminDashboard() {
                 <div className="p-6 border-b border-gray-200">
                     <h1 className="text-2xl font-bold text-gray-900">Admin</h1>
                 </div>
+            </div>
+
+            {/* Main Content */}
+            <div className="flex-1 p-8">
 
                 {/* Tabs */}
                 <div className="bg-white rounded-lg shadow mb-6">
@@ -1697,5 +1701,6 @@ export default function AdminDashboard() {
                 />
             )}
         </div>
+
     );
 }

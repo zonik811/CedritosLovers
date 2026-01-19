@@ -8,7 +8,7 @@ export default function DiscGolfPage() {
                 emoji: '🥏',
                 color: 'teal',
                 gradient: 'from-teal-600 to-green-600',
-                description: 'El primer campo de Disc Golf en Novaterra. Torneos, clases y diversión al aire libre.',
+                description: 'El primer campo de Disc Golf en Cedritos. Torneos, clases y diversión al aire libre.',
             }}
         />
     );
